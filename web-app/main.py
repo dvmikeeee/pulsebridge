@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -284,6 +284,15 @@ app = FastAPI(
 
 def _no_cache_headers() -> dict[str, str]:
     return {"Cache-Control": "no-store, max-age=0"}
+
+
+@app.middleware("http")
+async def disable_static_cache(request: Request, call_next):
+    """Never let OBS CEF keep stale overlay CSS/JS after an update."""
+    response = await call_next(request)
+    if request.url.path.startswith(("/overlay-assets/", "/static/")):
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+    return response
 
 
 @app.get("/", include_in_schema=False)

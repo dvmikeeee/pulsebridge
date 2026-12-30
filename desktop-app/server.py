@@ -292,6 +292,15 @@ def _no_cache() -> dict[str, str]:
     return {"Cache-Control": "no-store, max-age=0"}
 
 
+@web.middleware
+async def _static_no_cache(request: web.Request, handler: Any) -> web.StreamResponse:
+    """Never let OBS CEF keep stale overlay CSS/JS after an app update."""
+    response = await handler(request)
+    if request.path.startswith(("/overlay-assets/", "/static/")):
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+    return response
+
+
 def _json_error(message: str, status: int = 400, cors: bool = False) -> web.Response:
     headers = _cors_headers() if cors else None
     return web.json_response({"ok": False, "error": message}, status=status, headers=headers)
@@ -325,7 +334,7 @@ def build_urls(config: Config, hub: Hub) -> dict[str, Any]:
 
 def create_app(hub: Hub, manager: Any, config: Config) -> web.Application:
     """Create the aiohttp application. manager must expose scan/select_device/..."""
-    app = web.Application(client_max_size=16 * 1024)
+    app = web.Application(client_max_size=16 * 1024, middlewares=[_static_no_cache])
     app["hub"] = hub
     app["manager"] = manager
     app["config"] = config
