@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon.svg" width="96" height="96" alt="PulseBridge"></p>
+
 # PulseBridge
 
 **by mijkeeee**
@@ -257,6 +259,8 @@ pulsebridge/
 Донаты добровольные и по желанию. Средства идут на поддержку сайта **https://qlivers.ru/** и развитие проекта **PulseBridge**:
 
 https://www.donationalerts.com/r/mijkeeee
+
+<a href="https://www.donationalerts.com/r/mijkeeee"><img src="assets/donate-button-ru.svg" alt="Поддержать проект" width="360"></a>
 
 ## Автор и лицензия
 

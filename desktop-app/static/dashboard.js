@@ -171,7 +171,7 @@
       "desk.push.testButton": "Send BPM",
       "desk.footer.left": "© 2026 by mijkeeee · PulseBridge Desktop · BLE (bleak) + local server + system tray",
       "desk.footer.right": "Settings and the selected sensor are stored in settings.json next to the app.",
-      "desk.footer.donate": "♥ Donate",
+      "desk.footer.donate": "♥ Support the project",
       "desk.footer.donateAria": "Support the project — donations are optional",
       "design.eyebrow": "Customizer",
       "design.title": "Overlay design",

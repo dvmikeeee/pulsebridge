@@ -8,7 +8,7 @@
   <meta name="copyright" content="© 2026 by mijkeeee">
   <meta name="description" content="PulseBridge Desktop by mijkeeee — локальная панель BLE-пульса и OBS-оверлея.">
   <title>PulseBridge Desktop by mijkeeee — панель управления</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fb7185' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
   <style>
     :root {
       color-scheme: dark;
@@ -74,11 +74,10 @@
     }
     .brand { display: inline-flex; align-items: center; gap: 12px; }
     .brand-mark {
-      display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
-      background: linear-gradient(140deg, #fb7185, #e11d48);
-      box-shadow: 0 10px 28px rgba(244, 63, 94, 0.38);
+      display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; overflow: hidden;
+      background: #ff5a5f; box-shadow: 0 10px 26px rgba(255, 90, 95, 0.34);
     }
-    .brand-mark svg { width: 24px; height: 24px; fill: #fff; }
+    .brand-mark svg { width: 44px; height: 44px; display: block; }
     .brand-copy { display: flex; flex-direction: column; line-height: 1.2; }
     .brand-copy strong { font-size: 18px; }
     .brand-copy small { margin-top: 2px; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
@@ -485,12 +484,15 @@
       max-width: 1240px; margin: 0 auto; padding: 4px 28px 32px; color: var(--faint); font-size: 12px;
     }
     .footer-donate {
-      color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap;
-      border-bottom: 1px solid transparent; transition: color 0.18s ease, border-color 0.18s ease;
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px;
+      border: 2px solid #141414; border-radius: 999px; background: #f4efe6; color: #141414;
+      font-weight: 800; font-size: 13px; line-height: 1; text-decoration: none; white-space: nowrap;
+      box-shadow: 4px 4px 0 #141414; transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
     .footer-donate:hover, .footer-donate:focus-visible {
-      color: #fecdd3; border-bottom-color: currentColor; outline: none;
+      color: #141414; transform: translate(2px, 2px); box-shadow: 2px 2px 0 #141414; outline: none;
     }
+    .footer-donate:focus-visible { outline: 2px solid #ffd23f; outline-offset: 3px; }
 
     @media (max-width: 1020px) {
       .layout { grid-template-columns: minmax(0, 1fr); }
@@ -526,7 +528,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <svg viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#FF5A5F"/><polyline points="68,264 168,264 214,184 264,344 314,212 348,264 444,264" fill="none" stroke="#F4EFE6" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"/><circle cx="214" cy="184" r="26" fill="#141414"/><circle cx="264" cy="344" r="26" fill="#FFD23F"/></svg>
       </span>
       <span class="brand-copy">
         <strong>PulseBridge</strong>

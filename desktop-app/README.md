@@ -244,6 +244,8 @@ desktop-app/
 
 https://www.donationalerts.com/r/mijkeeee
 
+<a href="https://www.donationalerts.com/r/mijkeeee"><img src="../assets/donate-button-ru.svg" alt="Поддержать проект" width="360"></a>
+
 ---
 
 Автор: **mijkeeee** · [github.com/dvmikeeee](https://github.com/dvmikeeee)  

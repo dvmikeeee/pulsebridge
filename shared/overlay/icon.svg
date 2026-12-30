@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PulseBridge icon">
+  <rect width="512" height="512" rx="112" fill="#FF5A5F"/>
+  <polyline points="68,264 168,264 214,184 264,344 314,212 348,264 444,264" fill="none" stroke="#F4EFE6" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="214" cy="184" r="26" fill="#141414"/>
+  <circle cx="264" cy="344" r="26" fill="#FFD23F"/>
+</svg>

@@ -207,7 +207,7 @@
       "compat.hint": "Web Bluetooth does not work in Firefox or Safari. HTTPS or <code>http://localhost</code> is required.",
       "footer.left": "© 2026 by mijkeeee · PulseBridge · open-source heart-rate → OBS bridge",
       "footer.right": "Your data stays on your server: each room lives in process memory.",
-      "footer.donate": "♥ Donate",
+      "footer.donate": "♥ Support the project",
       "footer.donateAria": "Support the project — donations are optional",
       "common.copy": "Copy",
       "common.copied": "Copied ✓",

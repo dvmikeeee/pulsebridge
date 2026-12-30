@@ -78,7 +78,7 @@ def _hex_to_rgb(color: str) -> tuple[int, int, int]:
 
 
 def draw_tray_icon(status: str = "idle", size: int = 64) -> Image.Image:
-    """Draw an anti-aliased colored circle with a white heart and ECG pulse."""
+    """Draw the PulseBridge flat icon: rounded square + cream ECG + node dots."""
     color = STATUS_COLORS.get(status, STATUS_COLORS["idle"])
     rgb = _hex_to_rgb(color)
     scale = 4
@@ -86,37 +86,42 @@ def draw_tray_icon(status: str = "idle", size: int = 64) -> Image.Image:
     image = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
 
-    pad = 3 * scale
-    draw.ellipse(
+    pad = 2 * scale
+    radius = 15 * scale
+    draw.rounded_rectangle(
         (pad, pad, canvas_size - pad, canvas_size - pad),
+        radius=radius,
         fill=rgb + (255,),
     )
     # Soft inner rim.
-    draw.ellipse(
-        (pad + 2 * scale, pad + 2 * scale, canvas_size - pad - 2 * scale, canvas_size - pad - 2 * scale),
-        outline=(255, 255, 255, 46),
+    draw.rounded_rectangle(
+        (pad + scale, pad + scale, canvas_size - pad - scale, canvas_size - pad - scale),
+        radius=radius - scale,
+        outline=(255, 255, 255, 40),
         width=scale,
     )
 
-    # Heart: two overlapping lobes + a triangle.
-    draw.ellipse((15 * scale, 15 * scale, 36 * scale, 36 * scale), fill=(255, 255, 255, 255))
-    draw.ellipse((28 * scale, 15 * scale, 49 * scale, 36 * scale), fill=(255, 255, 255, 255))
-    draw.polygon(
-        [(15 * scale, 28 * scale), (49 * scale, 28 * scale), (32 * scale, 53 * scale)],
-        fill=(255, 255, 255, 255),
-    )
-
-    # ECG line cut through the heart in the status color.
-    points = [
-        (18 * scale, 33 * scale),
-        (25 * scale, 33 * scale),
-        (28 * scale, 26 * scale),
-        (32 * scale, 42 * scale),
-        (36 * scale, 29 * scale),
-        (39 * scale, 33 * scale),
-        (46 * scale, 33 * scale),
+    cream = _hex_to_rgb("#F4EFE6") + (255,)
+    # ECG pulse from the PulseBridge icon (512-grid coordinates / 8).
+    pulse = [
+        (8.5, 33.0), (21.0, 33.0), (26.75, 23.0), (33.0, 43.0),
+        (39.25, 26.5), (43.5, 33.0), (55.5, 33.0),
     ]
-    draw.line(points, fill=rgb + (255,), width=2 * scale, joint="curve")
+    pts = [(round(x * scale), round(y * scale)) for x, y in pulse]
+    stroke = round(5.5 * scale)
+    draw.line(pts, fill=cream, width=stroke, joint="curve")
+    cap_r = stroke / 2
+    for x, y in (pts[0], pts[-1]):
+        draw.ellipse((x - cap_r, y - cap_r, x + cap_r, y + cap_r), fill=cream)
+
+    # Ink and yellow nodes from the same design.
+    node_r = 2.6 * scale
+    for (nx, ny), node_color in (
+        ((26.75, 23.0), (20, 20, 20, 255)),
+        ((33.0, 43.0), (255, 210, 63, 255)),
+    ):
+        cx, cy = nx * scale, ny * scale
+        draw.ellipse((cx - node_r, cy - node_r, cx + node_r, cy + node_r), fill=node_color)
 
     return image.resize((size, size), Image.Resampling.LANCZOS)
 

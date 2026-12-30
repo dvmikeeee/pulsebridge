@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 368 88" role="img" aria-label="Поддержать проект — PulseBridge">
+  <a href="https://www.donationalerts.com/r/mijkeeee" target="_blank">
+    <rect x="6" y="6" width="356" height="76" rx="38" fill="#141414"/>
+    <rect x="1.5" y="1.5" width="357" height="77" rx="38.5" fill="#F4EFE6" stroke="#141414" stroke-width="3"/>
+    <circle cx="42" cy="40" r="25" fill="#FF5A5F" stroke="#141414" stroke-width="2.5"/>
+    <polyline points="27,41 34,41 37,34 42,48 46,37 49,41 57,41" fill="none" stroke="#F4EFE6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="80" y="37" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#141414">Поддержать проект</text>
+    <text x="80" y="58" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" fill="#52504C">donationalerts.com/r/mijkeeee</text>
+    <path d="M324 31 L333 40 L324 49" fill="none" stroke="#141414" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </a>
+</svg>
