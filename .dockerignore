@@ -1,0 +1,13 @@
+# Docker build context is the repository root (see web-app/docker-compose.yml).
+.git
+.github
+**/__pycache__
+**/*.py[cod]
+**/.venv
+**/venv
+**/env
+dist
+build
+*.spec
+**/settings.json
+desktop-app

@@ -1,0 +1,88 @@
+name: Build Desktop App
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+    paths:
+      - "desktop-app/**"
+      - "shared/overlay/**"
+      - ".github/workflows/build-desktop.yml"
+  pull_request:
+    paths:
+      - "desktop-app/**"
+      - "shared/overlay/**"
+      - ".github/workflows/build-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.artifact_name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact_name: PulseBridge-Windows
+            upload_path: dist/PulseBridge.exe
+          - os: macos-latest
+            artifact_name: PulseBridge-macOS
+            upload_path: dist/PulseBridge-macOS.zip
+          - os: ubuntu-latest
+            artifact_name: PulseBridge-Linux
+            upload_path: dist/PulseBridge-linux-x64.tar.gz
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: desktop-app/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r desktop-app/requirements.txt
+
+      - name: Build with PyInstaller
+        run: python desktop-app/build.py
+
+      - name: Smoke test built binary
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            ./dist/PulseBridge.exe --version
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            ./dist/PulseBridge.app/Contents/MacOS/PulseBridge --version
+          else
+            ./dist/PulseBridge --version
+          fi
+
+      - name: Package macOS app
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent dist/PulseBridge.app dist/PulseBridge-macOS.zip
+
+      - name: Package Linux binary
+        if: runner.os == 'Linux'
+        run: tar -czf dist/PulseBridge-linux-x64.tar.gz -C dist PulseBridge
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.upload_path }}
+          if-no-files-found: error
+          retention-days: 14

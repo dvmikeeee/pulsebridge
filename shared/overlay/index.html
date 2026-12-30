@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PulseBridge — OBS Overlay</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fb7185' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E">
+  <!-- Both servers mount shared/overlay at /overlay-assets/. -->
+  <base href="/overlay-assets/">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="widget" class="widget is-stale" data-state="stale" data-zone="0" aria-live="polite">
+    <div id="label" class="label" hidden></div>
+
+    <div class="reading">
+      <svg class="heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span id="bpm" class="value">--</span>
+      <span class="unit">BPM</span>
+    </div>
+
+    <div id="zone" class="zone" hidden>
+      <span class="zone-dot" aria-hidden="true"></span>
+      <span id="zone-text"></span>
+    </div>
+
+    <div id="graph-wrap" class="graph-wrap" hidden>
+      <canvas id="pulse-graph" aria-hidden="true"></canvas>
+    </div>
+  </main>
+
+  <script src="overlay.js" defer></script>
+</body>
+</html>

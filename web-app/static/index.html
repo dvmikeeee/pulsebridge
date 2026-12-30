@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="PulseBridge — пульс с вашего браслета или часов в OBS через Web Bluetooth.">
+  <title>PulseBridge — пульс для стрима</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fb7185' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-blob ambient-blob--one"></span>
+    <span class="ambient-blob ambient-blob--two"></span>
+    <span class="ambient-grid"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PulseBridge — главная">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </span>
+      <span class="brand-copy">
+        <strong>PulseBridge</strong>
+        <small>Web Bluetooth → OBS</small>
+      </span>
+    </a>
+    <div class="topbar-right">
+      <span id="ws-badge" class="badge badge--warn" role="status" aria-live="polite">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span id="ws-badge-text">Подключение к серверу…</span>
+      </span>
+      <a class="top-link" href="#obs-link">OBS-ссылка</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="column">
+      <section class="panel pulse-panel" aria-labelledby="pulse-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Пульс</p>
+            <h1 id="pulse-title">Ваше сердце в эфире</h1>
+          </div>
+          <span id="secure-pill" class="chip chip--ok" title="Web Bluetooth требует HTTPS или localhost">HTTPS</span>
+        </div>
+
+        <div id="bt-warning" class="notice notice--warn" role="alert" hidden></div>
+
+        <div class="pulse-card" id="pulse-card" data-state="idle">
+          <div class="pulse-main">
+            <span class="pulse-caption">Сейчас</span>
+            <div class="bpm-display">
+              <span id="bpm-value" class="bpm-value">--</span>
+              <span class="bpm-unit">BPM</span>
+            </div>
+            <div class="zone-chip">
+              <span class="zone-dot" aria-hidden="true"></span>
+              <span id="zone-label">Нет сигнала</span>
+            </div>
+          </div>
+          <div class="pulse-visual" aria-hidden="true">
+            <span class="pulse-ring pulse-ring--outer"></span>
+            <span class="pulse-ring pulse-ring--inner"></span>
+            <svg class="pulse-heart" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="connect-box">
+          <button id="connect-btn" class="btn btn--primary btn--lg" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.71 7.71 12 2h-.01L6.29 7.71a5.7 5.7 0 0 0 0 8.06L12 21.48l5.71-5.71a5.7 5.7 0 0 0 0-8.06ZM12 19.05l-4.3-4.29a3.7 3.7 0 0 1 0-5.23L12 5.23l4.3 4.3a3.7 3.7 0 0 1 0 5.23L12 19.05Zm2.83-7.47L12 14.41l-2.83-2.83 1.41-1.41L12 11.59l1.41-1.42 1.42 1.41Z"/></svg>
+            <span id="connect-btn-text">Подключить устройство</span>
+          </button>
+          <div class="device-meta">
+            <span class="meta-label">Датчик</span>
+            <strong id="device-name">Не подключено</strong>
+            <span id="bt-status" class="meta-sub" role="status" aria-live="polite">Нажмите кнопку и выберите браслет, часы или HR-ремень</span>
+          </div>
+        </div>
+
+        <ol class="mini-steps">
+          <li>
+            <span class="step-num">1</span>
+            <div><strong>Подключите датчик</strong><p>HUAWEI Band 10, Garmin, Polar, Coros, Xiaomi, нагрудные ремни — подойдёт любой BLE-датчик с сервисом Heart Rate (0x180D).</p></div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div><strong>Настройте виджет</strong><p>График за 60 секунд, подпись, масштаб и пульсовые зоны. Изменения сразу видны в превью и в OBS.</p></div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div><strong>Вставьте ссылку в OBS</strong><p>Источник «Браузер» → ссылка из блока справа. Размер 400 × 225, фон прозрачный автоматически.</p></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="design-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Кастомизатор</p>
+            <h2 id="design-title">Дизайн оверлея</h2>
+          </div>
+          <button id="reset-settings" class="btn btn--ghost btn--sm" type="button">Сбросить</button>
+        </div>
+
+        <div class="switch-list">
+          <label class="switch-row">
+            <span class="switch-copy"><strong>Живой график</strong><small>Canvas-кривая пульса за последние 60 секунд</small></span>
+            <span class="switch"><input id="showGraph" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span>
+          </label>
+          <label class="switch-row">
+            <span class="switch-copy"><strong>Пульсовая зона</strong><small>Цвет сердца и подпись Z1–Z5 по шкале max HR</small></span>
+            <span class="switch"><input id="showZone" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span>
+          </label>
+          <label class="switch-row">
+            <span class="switch-copy"><strong>Подпись</strong><small>Имя или ник над сердцем</small></span>
+            <span class="switch"><input id="showLabel" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="labelText">Текст подписи</label>
+          <input id="labelText" class="text-input" type="text" maxlength="24" autocomplete="off" placeholder="PulseBridge">
+          <div class="field-foot"><span>До 24 символов</span><span id="label-count">0/24</span></div>
+        </div>
+
+        <div class="range-grid">
+          <div class="field">
+            <div class="field-head">
+              <label for="scale">Масштаб виджета</label>
+              <output id="scale-value" for="scale">1.00×</output>
+            </div>
+            <input id="scale" type="range" min="0.6" max="1.6" step="0.05" value="1">
+            <p class="hint">0.6× — компактно, 1.6× — крупно. Меняйте размер источника в OBS под масштаб.</p>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="maxHr">Максимальный пульс</label>
+              <output id="maxHr-value" for="maxHr">190</output>
+            </div>
+            <input id="maxHr" type="range" min="120" max="220" step="1" value="190">
+            <p class="hint">Z1 &lt; 60% · Z2 60–70% · Z3 70–80% · Z4 80–90% · Z5 ≥ 90% от max HR.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="column">
+      <section class="panel preview-panel" aria-labelledby="preview-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">OBS Browser Source</p>
+            <h2 id="preview-title">Живое превью</h2>
+          </div>
+          <span class="chip">400 × 225</span>
+        </div>
+
+        <div class="preview-stage">
+          <div class="preview-scene" aria-hidden="true">
+            <span class="scene-tag">LIVE</span>
+            <span class="scene-caption">условный игровой кадр</span>
+          </div>
+          <iframe id="overlay-preview" title="Предпросмотр оверлея" src="about:blank"></iframe>
+        </div>
+        <p class="preview-note">Это тот же виджет, что и в OBS. В источнике фон прозрачный — здесь он показан поверх имитации игрового кадра.</p>
+
+        <div class="link-block" id="obs-link">
+          <label for="overlay-url">Постоянная ссылка для OBS</label>
+          <div class="copy-row">
+            <input id="overlay-url" class="text-input" type="text" readonly spellcheck="false" aria-label="Ссылка для OBS Browser Source">
+            <button id="copy-url" class="btn btn--primary" type="button">Копировать</button>
+          </div>
+          <div class="link-actions">
+            <span class="hint">Комната <code id="room-id">…</code> хранится в этом браузере и не меняется между сессиями.</span>
+            <button id="open-overlay" class="link-btn" type="button">Открыть оверлей ↗</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel steps-panel" aria-labelledby="obs-steps-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Инструкция</p>
+            <h2 id="obs-steps-title">Три шага до OBS</h2>
+          </div>
+        </div>
+        <ol class="obs-steps">
+          <li>
+            <span class="step-num">1</span>
+            <div><strong>Добавьте источник «Браузер»</strong><p>В OBS нажмите «+» в панели «Источники» и выберите «Браузер» (Browser Source).</p></div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div><strong>Вставьте ссылку и размер</strong><p>Ширина <code>400</code>, высота <code>225</code>. Галочка «Прозрачный фон» не нужна: страница уже полностью прозрачная.</p></div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div><strong>Подключите датчик на этой вкладке</strong><p>Пока вкладка открыта, пульс и настройки дизайна передаются в OBS по WebSocket. Свернуть окно можно, закрывать — нет.</p></div>
+          </li>
+        </ol>
+        <div class="compat">
+          <span class="compat-title">Совместимость</span>
+          <div class="compat-chips">
+            <span class="chip chip--muted">Chrome</span>
+            <span class="chip chip--muted">Edge</span>
+            <span class="chip chip--muted">Opera</span>
+            <span class="chip chip--muted">Android Chrome</span>
+          </div>
+          <p class="hint">Web Bluetooth не работает в Firefox и Safari. Для работы нужен HTTPS или <code>http://localhost</code>.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>PulseBridge · open-source мост «пульс → OBS»</span>
+    <span>Данные не покидают ваш сервер: комната живёт в памяти процесса.</span>
+  </footer>
+</body>
+</html>

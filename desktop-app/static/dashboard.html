@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="PulseBridge Desktop — локальная панель BLE-пульса и OBS-оверлея.">
+  <title>PulseBridge Desktop — панель управления</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fb7185' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b16;
+      --panel: rgba(15, 23, 42, 0.74);
+      --line: rgba(148, 163, 184, 0.16);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --text: #e8eef8;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --accent: #fb7185;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --radius: 24px;
+      font-family: "Segoe UI", Inter, "Helvetica Neue", Arial, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    code {
+      padding: 0.12em 0.4em;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+    }
+    h1, h2, p { margin: 0; }
+
+    .ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .ambient::before, .ambient::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.5;
+    }
+    .ambient::before {
+      top: -280px; left: -160px; width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(244, 63, 94, 0.48), transparent 65%);
+    }
+    .ambient::after {
+      top: 180px; right: -280px; width: 680px; height: 680px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.3), transparent 65%);
+    }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      max-width: 1240px; margin: 0 auto; padding: 24px 28px 18px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(140deg, #fb7185, #e11d48);
+      box-shadow: 0 10px 28px rgba(244, 63, 94, 0.38);
+    }
+    .brand-mark svg { width: 24px; height: 24px; fill: #fff; }
+    .brand-copy { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-copy strong { font-size: 18px; }
+    .brand-copy small { margin-top: 2px; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
+      border: 1px solid var(--line); border-radius: 999px; background: rgba(15, 23, 42, 0.6);
+      color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .badge--ok { border-color: rgba(52, 211, 153, 0.28); color: #a7f3d0; }
+    .badge--ok .badge-dot { background: var(--good); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.14); }
+    .badge--warn { border-color: rgba(251, 191, 36, 0.26); color: #fde68a; }
+    .badge--warn .badge-dot { background: var(--warn); animation: badge-pulse 1.4s ease-in-out infinite; }
+    .badge--err { border-color: rgba(248, 113, 113, 0.3); color: #fecaca; }
+    .badge--err .badge-dot { background: var(--bad); }
+    @keyframes badge-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.78); }
+    }
+
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 22px; align-items: start; max-width: 1240px; margin: 0 auto; padding: 4px 28px 28px;
+    }
+    .column { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+    .panel {
+      padding: 26px; border: 1px solid var(--line); border-radius: var(--radius);
+      background: var(--panel); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .eyebrow { margin-bottom: 6px; color: #fda4af; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+    h1 { font-size: clamp(28px, 3vw, 38px); font-weight: 800; line-height: 1.1; letter-spacing: -0.025em; }
+    h2 { font-size: clamp(21px, 2vw, 26px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+    .hint { margin: 0; color: var(--faint); font-size: 12.5px; line-height: 1.5; }
+    .meta-label { color: var(--faint); font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+    .mono { overflow-wrap: anywhere; color: var(--muted); font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 12.5px; }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 11px;
+      border: 1px solid var(--line); border-radius: 999px; background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .chip--ok { border-color: rgba(52, 211, 153, 0.28); color: #a7f3d0; background: rgba(52, 211, 153, 0.08); }
+    .chip--warn { border-color: rgba(251, 191, 36, 0.3); color: #fde68a; background: rgba(251, 191, 36, 0.08); }
+    .chip--err { border-color: rgba(248, 113, 113, 0.3); color: #fecaca; background: rgba(248, 113, 113, 0.08); }
+    .chip--muted { color: var(--muted); font-weight: 600; }
+
+    .notice { margin-bottom: 14px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 13px; font-size: 13px; line-height: 1.5; }
+    .notice--ok { border-color: rgba(52, 211, 153, 0.25); background: rgba(52, 211, 153, 0.07); color: #a7f3d0; }
+    .notice--warn { border-color: rgba(251, 191, 36, 0.3); background: rgba(251, 191, 36, 0.08); color: #fde68a; }
+    .notice--err { border-color: rgba(248, 113, 113, 0.3); background: rgba(248, 113, 113, 0.08); color: #fecaca; }
+
+    .pulse-card {
+      --pulse-color: #8b98ad;
+      position: relative; display: flex; align-items: center; justify-content: space-between;
+      gap: 18px; min-height: 200px; padding: 24px 28px; overflow: hidden; isolation: isolate;
+      border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 22px;
+      background: radial-gradient(circle at 84% 48%, rgba(255, 255, 255, 0.07), transparent 42%),
+                  linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(8, 13, 27, 0.96));
+    }
+    .pulse-card::after {
+      content: ""; position: absolute; right: -30px; bottom: -80px; width: 220px; height: 220px;
+      border-radius: 50%; background: var(--pulse-color); filter: blur(90px); opacity: 0.18;
+      transition: background 0.4s ease; z-index: -1;
+    }
+    .pulse-main { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+    .pulse-caption { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    .bpm-display { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 10px; }
+    .bpm-value {
+      color: var(--pulse-color); font-size: clamp(60px, 7.6vw, 90px); font-weight: 800;
+      line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; transition: color 0.35s ease;
+    }
+    .bpm-unit { color: var(--pulse-color); font-size: 16px; font-weight: 800; letter-spacing: 0.1em; transition: color 0.35s ease; }
+    .zone-chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px;
+      background: rgba(2, 6, 23, 0.42); color: #e2e8f0; font-size: 12.5px; font-weight: 700;
+    }
+    .zone-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--pulse-color);
+      box-shadow: 0 0 12px var(--pulse-color); transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+    .pulse-visual { position: relative; display: grid; place-items: center; flex: none; width: 150px; height: 150px; }
+    .pulse-ring { position: absolute; inset: 4px; border: 1.5px solid var(--pulse-color); border-radius: 50%; opacity: 0.16; transition: border-color 0.35s ease; }
+    .pulse-ring--inner { inset: 22px; opacity: 0.24; }
+    .pulse-card[data-state="live"] .pulse-ring--outer { animation: ring-pulse calc(60s / var(--bpm, 60)) ease-out infinite; }
+    .pulse-heart {
+      position: relative; width: 82px; height: 82px; fill: var(--pulse-color); opacity: 0.45;
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45)); transform-origin: 50% 55%;
+      transition: fill 0.35s ease, opacity 0.35s ease;
+    }
+    .pulse-card[data-state="live"] .pulse-heart { opacity: 1; animation: heartbeat calc(60s / var(--bpm, 60)) ease-in-out infinite; }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      12% { transform: scale(1.17); }
+      24% { transform: scale(0.98); }
+      40% { transform: scale(1.1); }
+      56% { transform: scale(1); }
+    }
+    @keyframes ring-pulse {
+      0% { transform: scale(0.88); opacity: 0.42; }
+      70%, 100% { transform: scale(1.08); opacity: 0; }
+    }
+
+    .device-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line);
+      border-radius: 18px; background: rgba(2, 6, 23, 0.46);
+    }
+    .device-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
+    .device-info strong { overflow: hidden; color: #f1f5f9; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+    .status-line { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+    .status-line.is-error { color: #fecaca; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border: 1px solid transparent; border-radius: 13px;
+      font-weight: 700; line-height: 1.2; white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+    .btn:focus-visible, .link-btn:focus-visible, .text-input:focus-visible, input[type="range"]:focus-visible {
+      outline: 2px solid #fda4af; outline-offset: 2px;
+    }
+    .btn:disabled { cursor: not-allowed; opacity: 0.55; }
+    .btn--primary {
+      background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff;
+      box-shadow: 0 12px 26px rgba(225, 29, 72, 0.32);
+    }
+    .btn--primary:hover:not(:disabled) { box-shadow: 0 14px 32px rgba(225, 29, 72, 0.46); }
+    .btn--ghost { border-color: var(--line); background: rgba(15, 23, 42, 0.6); color: #cbd5e1; box-shadow: none; }
+    .btn--ghost:hover:not(:disabled) { border-color: var(--line-strong); background: rgba(30, 41, 59, 0.7); color: #fff; }
+    .btn--sm { padding: 8px 13px; border-radius: 10px; font-size: 12.5px; }
+
+    .empty-state {
+      padding: 22px 18px; border: 1px dashed rgba(148, 163, 184, 0.26); border-radius: 16px;
+      background: rgba(2, 6, 23, 0.34); color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center;
+    }
+    .device-list { display: flex; flex-direction: column; gap: 9px; margin: 0 0 14px; padding: 0; list-style: none; }
+    .device-list:empty { display: none; }
+    .device-row {
+      display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: 16px; background: rgba(2, 6, 23, 0.4);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .device-row.is-hr { border-color: rgba(52, 211, 153, 0.24); }
+    .device-row.is-current { border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.07); }
+    .device-main { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.4; }
+    .device-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .device-title strong { overflow: hidden; color: #f1f5f9; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+    .hr-badge {
+      flex: none; padding: 2px 7px; border-radius: 7px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em;
+      background: rgba(148, 163, 184, 0.12); color: var(--faint);
+    }
+    .hr-badge.is-hr { background: rgba(52, 211, 153, 0.14); color: #a7f3d0; }
+    .device-signal { display: flex; flex-direction: column; align-items: flex-end; flex: none; gap: 3px; line-height: 1.2; }
+    .rssi { color: #cbd5e1; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .signal-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; }
+    .signal-bars i { display: block; width: 3px; border-radius: 2px; background: rgba(148, 163, 184, 0.24); }
+    .signal-bars i:nth-child(1) { height: 4px; }
+    .signal-bars i:nth-child(2) { height: 7px; }
+    .signal-bars i:nth-child(3) { height: 10px; }
+    .signal-bars i:nth-child(4) { height: 13px; }
+    .signal-bars i.on { background: var(--good); }
+    .signal-bars.is-weak i.on { background: var(--warn); }
+    .device-row .btn { flex: none; }
+
+    .preview-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 20px; background: #0b1222;
+    }
+    .preview-scene {
+      position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(circle at 76% 30%, rgba(251, 146, 60, 0.42), transparent 34%),
+                  radial-gradient(circle at 20% 88%, rgba(56, 189, 248, 0.32), transparent 42%),
+                  linear-gradient(155deg, #172033 0%, #0b1120 42%, #1e1b4b 100%);
+    }
+    .preview-scene::before {
+      content: ""; position: absolute; inset: 0;
+      background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 46px),
+                  linear-gradient(180deg, transparent 55%, rgba(2, 6, 23, 0.72) 100%);
+    }
+    .preview-scene::after {
+      content: ""; position: absolute; right: 9%; bottom: -24%; width: 46%; height: 74%;
+      border-radius: 46% 46% 0 0 / 58% 58% 0 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.98));
+      transform: rotate(-6deg);
+    }
+    .scene-tag {
+      position: absolute; top: 14px; right: 14px; z-index: 1; padding: 4px 9px; border-radius: 6px;
+      background: rgba(244, 63, 94, 0.9); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+    }
+    .scene-caption {
+      position: absolute; left: 16px; bottom: 12px; z-index: 1; color: rgba(226, 232, 240, 0.52);
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    #overlay-preview {
+      position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%;
+      border: 0; background: transparent; color-scheme: dark;
+    }
+
+    .link-block { margin-top: 16px; padding: 15px; border: 1px dashed rgba(148, 163, 184, 0.28); border-radius: 17px; background: rgba(2, 6, 23, 0.42); }
+    .link-block > label, .field > label { display: block; margin-bottom: 7px; color: #cbd5e1; font-size: 12.5px; font-weight: 700; }
+    .copy-row { display: flex; gap: 9px; }
+    .copy-row .text-input { flex: 1; }
+    .copy-row .btn { flex: none; }
+    .link-block .hint { margin-top: 9px; }
+
+    .text-input {
+      width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px;
+      outline: none; background: rgba(2, 6, 23, 0.55); color: #f1f5f9; font-size: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .text-input:hover { border-color: var(--line-strong); }
+    .text-input:focus { border-color: rgba(251, 113, 133, 0.65); background: rgba(2, 6, 23, 0.8); box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.13); }
+    .text-input[readonly] { color: #cbd5e1; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 12.5px; }
+    .text-input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .switch-list { display: flex; flex-direction: column; margin-bottom: 18px; border-top: 1px solid var(--line); }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      padding: 13px 0; border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .switch-copy { display: flex; flex-direction: column; min-width: 0; }
+    .switch-copy strong { color: #f1f5f9; font-size: 14px; }
+    .switch-copy small { margin-top: 1px; color: var(--faint); font-size: 12.5px; }
+    .switch { position: relative; flex: none; width: 46px; height: 27px; }
+    .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .switch-track {
+      position: absolute; inset: 0; border: 1px solid var(--line-strong); border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9); transition: background 0.2s ease, border-color 0.2s ease; pointer-events: none;
+    }
+    .switch-track::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%;
+      background: #cbd5e1; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .switch input:checked + .switch-track { border-color: rgba(251, 113, 133, 0.6); background: linear-gradient(135deg, #fb7185, #e11d48); }
+    .switch input:checked + .switch-track::after { background: #fff; transform: translateX(19px); }
+    .switch input:focus-visible + .switch-track { outline: 2px solid #fda4af; outline-offset: 3px; }
+
+    .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .field-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--faint); font-size: 12px; }
+    .field-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .field-head label { color: #cbd5e1; font-size: 12.5px; font-weight: 700; }
+    .field-head output {
+      padding: 2px 8px; border: 1px solid var(--line); border-radius: 8px; background: rgba(2, 6, 23, 0.5);
+      color: #fda4af; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .range-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    input[type="range"] { width: 100%; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+    input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .push-urls { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+    .push-url {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--line); border-radius: 13px; background: rgba(2, 6, 23, 0.46);
+    }
+    .push-url code { flex: 1; min-width: 0; overflow-wrap: anywhere; background: transparent; padding: 0; color: #e2e8f0; font-size: 12.5px; }
+    .push-url-empty { padding: 12px 14px; border-radius: 13px; background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.24); color: #fde68a; font-size: 13px; }
+    .link-btn {
+      flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px;
+      background: rgba(15, 23, 42, 0.6); color: #fda4af; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .link-btn:hover { border-color: var(--line-strong); color: #fff; }
+    .code-block {
+      margin: 0 0 16px; padding: 13px 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px;
+      background: #050914; color: #cbd5e1; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 12px; line-height: 1.65; white-space: pre;
+    }
+    .code-block code { padding: 0; background: transparent; color: inherit; font-size: inherit; }
+    .push-result { min-height: 19px; }
+
+    .footer {
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      max-width: 1240px; margin: 0 auto; padding: 4px 28px 32px; color: var(--faint); font-size: 12px;
+    }
+
+    @media (max-width: 1020px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .topbar { padding: 18px 16px 12px; flex-wrap: wrap; }
+      .layout { gap: 16px; padding: 4px 16px 20px; }
+      .column { gap: 16px; }
+      .panel { padding: 19px; border-radius: 22px; }
+      .pulse-card { min-height: 176px; padding: 20px; }
+      .pulse-visual { width: 108px; height: 108px; }
+      .pulse-heart { width: 60px; height: 60px; }
+      .bpm-value { font-size: 60px; }
+      .device-bar { flex-direction: column; align-items: stretch; }
+      .range-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .copy-row { flex-direction: column; }
+      .copy-row .btn { width: 100%; }
+      .device-row { flex-wrap: wrap; }
+      .device-main { flex-basis: 100%; }
+      .device-signal { flex: 1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
+      .footer { padding: 4px 16px 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .badge--warn .badge-dot, .pulse-heart, .pulse-ring { animation: none !important; }
+    }
+  </style>
+  <script src="/static/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </span>
+      <span class="brand-copy">
+        <strong>PulseBridge</strong>
+        <small>Desktop · локальный BLE-мост</small>
+      </span>
+    </div>
+    <div class="topbar-right">
+      <span id="ws-badge" class="badge badge--warn" role="status" aria-live="polite">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span id="ws-badge-text">Подключение к серверу…</span>
+      </span>
+      <span class="chip">v<span id="app-version">1.0.0</span></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="column">
+      <section class="panel" aria-labelledby="pulse-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">BLE-датчик</p>
+            <h1 id="pulse-title">Пульс без браузера</h1>
+          </div>
+          <span id="ble-status-chip" class="chip chip--muted">Не выбран</span>
+        </div>
+
+        <div class="pulse-card" id="pulse-card" data-state="idle">
+          <div class="pulse-main">
+            <span class="pulse-caption">Сейчас</span>
+            <div class="bpm-display">
+              <span id="bpm-value" class="bpm-value">--</span>
+              <span class="bpm-unit">BPM</span>
+            </div>
+            <div class="zone-chip">
+              <span class="zone-dot" aria-hidden="true"></span>
+              <span id="zone-label">Нет сигнала</span>
+            </div>
+          </div>
+          <div class="pulse-visual" aria-hidden="true">
+            <span class="pulse-ring pulse-ring--outer"></span>
+            <span class="pulse-ring pulse-ring--inner"></span>
+            <svg class="pulse-heart" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="device-bar">
+          <div class="device-info">
+            <span class="meta-label">Текущий датчик</span>
+            <strong id="current-device-name">Не выбран</strong>
+            <span id="current-device-address" class="mono">—</span>
+          </div>
+          <button id="disconnect-btn" class="btn btn--ghost btn--sm" type="button" disabled>Забыть датчик</button>
+        </div>
+        <p id="ble-status-text" class="status-line" role="status" aria-live="polite">Выберите датчик из списка ниже — PulseBridge сам подключится и будет переподключаться при обрывах связи.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="devices-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Сканирование</p>
+            <h2 id="devices-title">Найденные устройства</h2>
+          </div>
+          <button id="scan-btn" class="btn btn--primary" type="button">Сканировать</button>
+        </div>
+
+        <div id="scan-note" class="notice" role="status" aria-live="polite" hidden></div>
+        <div id="scan-empty" class="empty-state">
+          Нажмите «Сканировать»: PulseBridge покажет ближайшие BLE-устройства, уровень сигнала RSSI и наличие сервиса <code>0x180D</code>.
+        </div>
+        <ul id="device-list" class="device-list" aria-live="polite"></ul>
+
+        <p class="hint">Сначала идут датчики с Heart Rate Service (<code>0x180D</code>), затем — по уровню сигнала. Системное спаривание в настройках Bluetooth ОС не требуется. Показаны все найденные устройства, включая не поддерживающие пульс.</p>
+      </section>
+    </div>
+
+    <div class="column">
+      <section class="panel" aria-labelledby="overlay-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">OBS Browser Source</p>
+            <h2 id="overlay-title">Оверлей и превью</h2>
+          </div>
+          <span class="chip">400 × 225</span>
+        </div>
+
+        <div class="preview-stage">
+          <div class="preview-scene" aria-hidden="true">
+            <span class="scene-tag">LIVE</span>
+            <span class="scene-caption">условный игровой кадр</span>
+          </div>
+          <iframe id="overlay-preview" title="Предпросмотр оверлея" src="about:blank"></iframe>
+        </div>
+
+        <div class="link-block">
+          <label for="overlay-url">Ссылка для OBS (локально)</label>
+          <div class="copy-row">
+            <input id="overlay-url" class="text-input" type="text" readonly spellcheck="false" aria-label="Ссылка для OBS Browser Source">
+            <button id="copy-overlay" class="btn btn--primary" type="button">Копировать</button>
+          </div>
+          <p class="hint">В OBS на этом же компьютере: источник «Браузер», ширина 400, высота 225. Фон виджета полностью прозрачный.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="design-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Кастомизатор</p>
+            <h2 id="design-title">Дизайн оверлея</h2>
+          </div>
+          <button id="reset-settings" class="btn btn--ghost btn--sm" type="button">Сбросить</button>
+        </div>
+
+        <div class="switch-list">
+          <label class="switch-row">
+            <span class="switch-copy"><strong>Живой график</strong><small>Canvas-кривая пульса за последние 60 секунд</small></span>
+            <span class="switch"><input id="showGraph" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span>
+          </label>
+          <label class="switch-row">
+            <span class="switch-copy"><strong>Пульсовая зона</strong><small>Цвет сердца и подпись Z1–Z5 по шкале max HR</small></span>
+            <span class="switch"><input id="showZone" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span>
+          </label>
+          <label class="switch-row">
+            <span class="switch-copy"><strong>Подпись</strong><small>Имя или ник над сердцем</small></span>
+            <span class="switch"><input id="showLabel" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="labelText">Текст подписи</label>
+          <input id="labelText" class="text-input" type="text" maxlength="24" autocomplete="off" placeholder="PulseBridge">
+          <div class="field-foot"><span>До 24 символов; пустое поле скрывает подпись</span><span id="label-count">0/24</span></div>
+        </div>
+
+        <div class="range-grid">
+          <div class="field">
+            <div class="field-head">
+              <label for="scale">Масштаб виджета</label>
+              <output id="scale-value" for="scale">1.00×</output>
+            </div>
+            <input id="scale" type="range" min="0.6" max="1.6" step="0.05" value="1">
+            <p class="hint">0.6× — компактно, 1.6× — крупно. Подберите размер источника в OBS под масштаб.</p>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="maxHr">Максимальный пульс</label>
+              <output id="maxHr-value" for="maxHr">190</output>
+            </div>
+            <input id="maxHr" type="range" min="120" max="220" step="1" value="190">
+            <p class="hint">Z1 &lt; 60% · Z2 60–70% · Z3 70–80% · Z4 80–90% · Z5 ≥ 90% от max HR.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="push-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Резервный канал</p>
+            <h2 id="push-title">Пульс со смартфона по Wi-Fi</h2>
+          </div>
+        </div>
+        <p class="hint">Для Apple Watch и Wear OS: отправляйте BPM HTTP-запросом из ярлыка, Tasker или собственного приложения на этот компьютер. Достаточно одного POST в секунду или чаще; после 8–12 секунд тишины оверлей сам покажет «--».</p>
+
+        <div id="push-urls" class="push-urls">
+          <div class="push-url-empty">Определяем адрес компьютера в локальной сети…</div>
+        </div>
+
+        <pre class="code-block"><code>curl -X POST <span id="push-example-url">http://127.0.0.1:8765/api/push</span> \
+  -H "Content-Type: application/json" \
+  -d '{"bpm": 85}'</code></pre>
+
+        <div class="field">
+          <label for="push-bpm">Проверить вручную</label>
+          <div class="copy-row">
+            <input id="push-bpm" class="text-input" type="number" min="25" max="250" step="1" value="85" inputmode="numeric">
+            <button id="push-test-btn" class="btn btn--ghost" type="button">Отправить BPM</button>
+          </div>
+          <p id="push-result" class="hint push-result" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>PulseBridge Desktop · BLE (bleak) + локальный сервер + системный трей</span>
+    <span>Настройки и выбранный датчик хранятся в settings.json рядом с приложением.</span>
+  </footer>
+</body>
+</html>

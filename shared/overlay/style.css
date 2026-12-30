@@ -1,0 +1,194 @@
+/* PulseBridge — OBS Browser Source overlay.
+   Background must stay fully transparent. All sizes are em-based so the
+   --scale setting grows the widget without CSS transforms or clipping. */
+
+:root {
+  color-scheme: dark;
+  --bpm: 60;
+  --scale: 1;
+  --zone-color: #94a3b8;
+  --muted-color: #94a3b8;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+}
+
+body {
+  font-family: "Segoe UI", Inter, "Helvetica Neue", Arial, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.widget {
+  --zone-color: #94a3b8;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.6em 0.9em 0.75em;
+  font-size: calc(16px * var(--scale, 1));
+  color: var(--zone-color);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 0.35s ease;
+}
+
+.label {
+  max-width: 24em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82em;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  -webkit-text-stroke: 0.085em rgba(0, 0, 0, 0.82);
+  text-shadow:
+    0 0.08em 0.22em rgba(0, 0, 0, 0.95),
+    0 0 0.4em rgba(0, 0, 0, 0.7);
+}
+
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+}
+
+.heart {
+  flex: none;
+  width: 2.35em;
+  height: 2.35em;
+  color: var(--zone-color);
+  fill: currentColor;
+  transform-origin: 50% 55%;
+  filter:
+    drop-shadow(0 0.07em 0.16em rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 0.18em rgba(0, 0, 0, 0.65));
+  animation-name: heartbeat;
+  animation-duration: calc(60s / var(--bpm, 60));
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  transition: color 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.18);
+  }
+  24% {
+    transform: scale(0.98);
+  }
+  40% {
+    transform: scale(1.1);
+  }
+  56% {
+    transform: scale(1);
+  }
+}
+
+.value {
+  font-size: 4.1em;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--zone-color);
+  -webkit-text-stroke: 0.028em rgba(0, 0, 0, 0.9);
+  text-shadow:
+    0 0.035em 0.14em rgba(0, 0, 0, 0.95),
+    0 0 0.28em rgba(0, 0, 0, 0.75),
+    0.022em 0.022em 0 rgba(0, 0, 0, 0.9),
+    -0.022em 0.022em 0 rgba(0, 0, 0, 0.9),
+    0.022em -0.022em 0 rgba(0, 0, 0, 0.9),
+    -0.022em -0.022em 0 rgba(0, 0, 0, 0.9);
+  transition: color 0.35s ease, opacity 0.35s ease;
+}
+
+.unit {
+  align-self: flex-end;
+  margin: 0 0 0.6em 0.05em;
+  font-size: 1.05em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--zone-color);
+  -webkit-text-stroke: 0.06em rgba(0, 0, 0, 0.85);
+  text-shadow:
+    0 0.08em 0.18em rgba(0, 0, 0, 0.95),
+    0 0 0.3em rgba(0, 0, 0, 0.75);
+  transition: color 0.35s ease, opacity 0.35s ease;
+}
+
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: -0.1em;
+  font-size: 0.84em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--zone-color);
+  -webkit-text-stroke: 0.055em rgba(0, 0, 0, 0.82);
+  text-shadow:
+    0 0.07em 0.2em rgba(0, 0, 0, 0.95),
+    0 0 0.35em rgba(0, 0, 0, 0.7);
+  transition: color 0.35s ease, opacity 0.35s ease;
+}
+
+.zone-dot {
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 0 0.45em currentColor,
+    0 0 0 0.12em rgba(0, 0, 0, 0.55);
+}
+
+.graph-wrap {
+  width: 21em;
+  height: 5.6em;
+  margin-top: 0.1em;
+  transition: opacity 0.3s ease;
+}
+
+#pulse-graph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* No signal / stale: muted icon, placeholder value, no frozen reading. */
+.widget.is-stale .heart {
+  animation-play-state: paused;
+  opacity: 0.45;
+  filter: grayscale(1) drop-shadow(0 0.06em 0.14em rgba(0, 0, 0, 0.7));
+}
+
+.widget.is-stale .value,
+.widget.is-stale .unit,
+.widget.is-stale .zone {
+  opacity: 0.8;
+}
+
+.widget.is-stale .graph-wrap {
+  opacity: 0.3;
+}
+
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,25 @@
+# Run from the web-app/ directory:
+#   docker compose up -d --build
+# The build context is the repository root because the web app serves ../shared/overlay.
+#
+# Port 8000 is published on 127.0.0.1 only: put Nginx with HTTPS in front
+# (see deploy/nginx.conf.example) because Web Bluetooth requires a secure context.
+services:
+  pulsebridge:
+    build:
+      context: ..
+      dockerfile: web-app/Dockerfile
+    image: pulsebridge-web:latest
+    container_name: pulsebridge-web
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PULSEBRIDGE_STALE_SECONDS: "12"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 4s
+      start_period: 8s
+      retries: 3

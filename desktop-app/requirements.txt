@@ -1,0 +1,7 @@
+bleak>=0.22,<2.0
+aiohttp>=3.9,<4.0
+pystray>=0.19.5,<1.0
+Pillow>=10.0,<13.0
+pyinstaller>=6.6,<7.0
+# X11 tray backend for pystray on Linux (AppIndicator/GTK are used when available).
+python-xlib>=0.33; sys_platform == "linux"
