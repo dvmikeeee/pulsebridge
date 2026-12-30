@@ -241,6 +241,12 @@ pulsebridge/
 - [web-app/README.md](web-app/README.md) — запуск, Docker, Nginx/SSL, Web Bluetooth, диагностика.
 - [desktop-app/README.md](desktop-app/README.md) — запуск, права Bluetooth в Windows/macOS/Linux, трей, сборка, `settings.json`, диагностика.
 
+## Поддержка проекта
+
+Донаты добровольные и по желанию. Средства идут на поддержку сайта **https://qlivers.ru/** и развитие проекта **PulseBridge**:
+
+https://www.donationalerts.com/r/mijkeeee
+
 ## Автор и лицензия
 
 Автор: **mijkeeee** · [github.com/dvmikeeee](https://github.com/dvmikeeee)

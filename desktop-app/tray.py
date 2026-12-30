@@ -48,11 +48,22 @@ STATUS_LABELS: dict[str, dict[str, str]] = {
 }
 
 MENU_LABELS: dict[str, dict[str, str]] = {
-    "ru": {"open": "Открыть панель", "reconnect": "Переподключить датчик", "quit": "Выход"},
-    "en": {"open": "Open dashboard", "reconnect": "Reconnect sensor", "quit": "Quit"},
+    "ru": {
+        "open": "Открыть панель",
+        "reconnect": "Переподключить датчик",
+        "donate": "Поддержать проект",
+        "quit": "Выход",
+    },
+    "en": {
+        "open": "Open dashboard",
+        "reconnect": "Reconnect sensor",
+        "donate": "♥ Donate",
+        "quit": "Quit",
+    },
 }
 
 TITLE_PREFIX = "PulseBridge by mijkeeee — "
+DONATE_URL = "https://www.donationalerts.com/r/mijkeeee"
 
 
 def _normalize_lang(lang: Any) -> str:
@@ -155,6 +166,12 @@ class TrayApp:
         except Exception:
             logger.exception("Reconnect callback failed")
 
+    def _donate(self, _icon: Any = None, _item: Any = None) -> None:
+        try:
+            self._open_url(DONATE_URL)
+        except Exception:
+            logger.exception("Could not open donation URL")
+
     def _quit(self, _icon: Any = None, _item: Any = None) -> None:
         try:
             self._on_quit()
@@ -169,6 +186,7 @@ class TrayApp:
         return pystray.Menu(
             pystray.MenuItem(labels["open"], self._open, default=True),
             pystray.MenuItem(labels["reconnect"], self._reconnect),
+            pystray.MenuItem(labels["donate"], self._donate),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem(labels["quit"], self._quit),
         )

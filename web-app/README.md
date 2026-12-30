@@ -143,6 +143,12 @@ sudo nginx -t && sudo systemctl reload nginx
 - Не публикуйте контейнер напрямую в интернет: в `docker-compose.yml` порт привязан к `127.0.0.1`, снаружи — только Nginx с TLS.
 - Сервер не пишет данные о пульсе на диск; всё находится в оперативной памяти.
 
+## Поддержка проекта
+
+Донаты добровольные и по желанию. Средства идут на поддержку сайта **https://qlivers.ru/** и развитие проекта **PulseBridge**:
+
+https://www.donationalerts.com/r/mijkeeee
+
 ---
 
 Автор: **mijkeeee** · [github.com/dvmikeeee](https://github.com/dvmikeeee)  

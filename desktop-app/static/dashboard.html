@@ -371,8 +371,15 @@
     .push-result { min-height: 19px; }
 
     .footer {
-      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
       max-width: 1240px; margin: 0 auto; padding: 4px 28px 32px; color: var(--faint); font-size: 12px;
+    }
+    .footer-donate {
+      color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap;
+      border-bottom: 1px solid transparent; transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .footer-donate:hover, .footer-donate:focus-visible {
+      color: #fecdd3; border-bottom-color: currentColor; outline: none;
     }
 
     @media (max-width: 1020px) {
@@ -599,6 +606,7 @@
   <footer class="footer">
     <span data-i18n="desk.footer.left">© 2026 by mijkeeee · PulseBridge Desktop · BLE (bleak) + локальный сервер + системный трей</span>
     <span data-i18n="desk.footer.right">Настройки и выбранный датчик хранятся в settings.json рядом с приложением.</span>
+    <a class="footer-donate" href="https://www.donationalerts.com/r/mijkeeee" target="_blank" rel="noopener noreferrer" data-i18n="desk.footer.donate" data-i18n-aria-label="desk.footer.donateAria">♥ Поддержать проект</a>
   </footer>
 </body>
 </html>
