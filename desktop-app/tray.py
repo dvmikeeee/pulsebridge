@@ -108,7 +108,7 @@ class TrayApp:
         self._lock = threading.Lock()
         self._last_visual: tuple[Any, ...] | None = None
         self._status = "idle"
-        self._title = "PulseBridge — датчик не выбран"
+        self._title = "PulseBridge by mijkeeee — датчик не выбран"
 
         menu = pystray.Menu(
             pystray.MenuItem("Открыть панель", self._open, default=True),
@@ -155,7 +155,7 @@ class TrayApp:
             label = f"пульс {bpm} BPM" if isinstance(bpm, int) else "датчик подключён"
         elif status == "idle":
             label = "датчик не выбран"
-        title = f"PulseBridge — {label}"
+        title = f"PulseBridge by mijkeeee — {label}"
         if device_name and status != "idle":
             title += f" · {device_name}"
         if error and status == "error":

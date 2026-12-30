@@ -1,4 +1,4 @@
-"""PulseBridge Desktop entry point.
+"""PulseBridge Desktop entry point — © 2026 by mijkeeee.
 
 Architecture:
   * The asyncio runtime (BLE manager + aiohttp server + stale sweep) runs in a

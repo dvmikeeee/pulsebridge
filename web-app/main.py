@@ -1,4 +1,4 @@
-"""PulseBridge web app: FastAPI + WebSocket relay for OBS overlay rooms.
+"""PulseBridge web app — © 2026 by mijkeeee: FastAPI + WebSocket relay for OBS overlay rooms.
 
 Each room is identified by a permanent, user-chosen/random room_id. The
 dashboard (role=source) publishes BPM, connection status and overlay settings;
@@ -270,8 +270,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="PulseBridge",
-    description="Web Bluetooth heart-rate relay with a transparent OBS overlay",
+    title="PulseBridge by mijkeeee",
+    description="Web Bluetooth heart-rate relay with a transparent OBS overlay. Author: mijkeeee.",
     version="1.0.0",
     lifespan=lifespan,
 )

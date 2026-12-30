@@ -1,5 +1,10 @@
 # PulseBridge Desktop
 
+**by mijkeeee**
+
+© 2026 by mijkeeee  
+Разработка: 2026
+
 Автономный фоновый клиент для Windows, macOS и Linux. Работает без браузера: сам сканирует BLE-эфир, подключается к датчику пульса, поднимает локальный сервер с оверлеем для OBS и панелью управления, показывает иконку в системном трее и принимает резервный пульс со смартфона по Wi-Fi.
 
 ## Возможности
@@ -172,7 +177,7 @@ python desktop-app/build.py --debug    # с консолью для диагно
 
 ### GitHub Actions
 
-Workflow [`.github/workflows/build-desktop.yml`](../.github/workflows/build-desktop.yml) собирает приложения матрицей на `windows-latest`, `macos-latest`, `ubuntu-latest` (Python 3.12), делает smoke-тест `--version` и загружает артефакты:
+Готовые бинарники публикуются в [Releases](https://github.com/dvmikeeee/pulsebridge/releases/latest). Workflow [`.github/workflows/build-desktop.yml`](../.github/workflows/build-desktop.yml) собирает приложения матрицей на `windows-latest`, `macos-latest`, `ubuntu-latest` (Python 3.12), делает smoke-тест `--version` и загружает артефакты:
 
 - `PulseBridge-Windows` — `PulseBridge.exe`;
 - `PulseBridge-macOS` — `PulseBridge-macOS.zip` (внутри `.app`);
@@ -224,3 +229,8 @@ desktop-app/
 ## Безопасность
 
 В локальном сервере нет аутентификации: панель, WebSocket с `role=source` и `POST /api/push` доступны всем, кто может достучаться до порта. По умолчанию сервер слушает `0.0.0.0`, чтобы смартфон мог отправлять пульс по Wi-Fi. Используйте доверенную домашнюю сеть и брандмауэр; если LAN-приём не нужен, запускайте с `--host 127.0.0.1`.
+
+---
+
+Автор: **mijkeeee** · [github.com/dvmikeeee](https://github.com/dvmikeeee)  
+© 2026 by mijkeeee · Разработка: 2026

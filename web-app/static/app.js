@@ -1,4 +1,4 @@
-/* PulseBridge web dashboard: Web Bluetooth (Heart Rate 0x180D / 0x2A37),
+/* PulseBridge web dashboard © 2026 by mijkeeee: Web Bluetooth (Heart Rate 0x180D / 0x2A37),
  * room WebSocket publishing, overlay settings and OBS link generation. */
 (() => {
   "use strict";

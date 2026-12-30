@@ -1,5 +1,5 @@
 /*
- * PulseBridge overlay — shared by the web app and the desktop app.
+ * PulseBridge overlay © 2026 by mijkeeee — shared by the web app and the desktop app.
  * Connects to /ws/<room_id>?role=overlay, renders BPM, pulse zones, and an
  * optional 60-second canvas graph. Shows "--" when the sensor is offline or
  * silent for longer than STALE_MS.

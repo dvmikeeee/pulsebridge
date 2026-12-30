@@ -1,5 +1,11 @@
 # PulseBridge
 
+**by mijkeeee**
+
+© 2026 by mijkeeee  
+Разработка: 2026
+
+[![Author](https://img.shields.io/badge/author-mijkeeee-fb7185)](https://github.com/dvmikeeee)
 [![GitHub](https://img.shields.io/badge/GitHub-dvmikeeee%2Fpulsebridge-181717?logo=github)](https://github.com/dvmikeeee/pulsebridge)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -45,7 +51,7 @@ cd pulsebridge
 
 ## Быстрый старт
 
-Требуется Python 3.10+ (рекомендуется 3.12).
+Готовые бинарники для Windows, macOS и Linux публикуются в разделе [Releases](https://github.com/dvmikeeee/pulsebridge/releases/latest) (собираются workflow `Build Desktop App`). Для запуска из исходников требуется Python 3.10+ (рекомендуется 3.12).
 
 ### 1. Web-приложение локально
 
@@ -224,6 +230,11 @@ pulsebridge/
 - [web-app/README.md](web-app/README.md) — запуск, Docker, Nginx/SSL, Web Bluetooth, диагностика.
 - [desktop-app/README.md](desktop-app/README.md) — запуск, права Bluetooth в Windows/macOS/Linux, трей, сборка, `settings.json`, диагностика.
 
-## Лицензия
+## Автор и лицензия
 
-[MIT](LICENSE) © 2026 dvmikeeee.
+Автор: **mijkeeee** · [github.com/dvmikeeee](https://github.com/dvmikeeee)
+
+© 2026 by mijkeeee  
+Разработка: 2026
+
+[MIT](LICENSE) · Copyright (c) 2026 by mijkeeee.

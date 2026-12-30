@@ -1,4 +1,4 @@
-/* PulseBridge Desktop dashboard: BLE scan/select, live BPM, overlay design,
+/* PulseBridge Desktop dashboard © 2026 by mijkeeee: BLE scan/select, live BPM, overlay design,
  * OBS link and Wi-Fi push helpers. Server persists settings and the sensor. */
 (() => {
   "use strict";
