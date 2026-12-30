@@ -113,6 +113,33 @@
           <button id="reset-settings" class="btn btn--ghost btn--sm" type="button" data-i18n="design.reset">Сбросить</button>
         </div>
 
+        <div class="skin-field">
+          <span class="skin-label" id="skin-label" data-i18n="design.skin.label">Скин оверлея</span>
+          <div class="skin-picker" role="radiogroup" aria-labelledby="skin-label">
+            <label class="skin-option">
+              <input type="radio" name="skin" value="pulse" checked>
+              <span class="skin-option-body">
+                <span class="skin-thumb skin-thumb--pulse" aria-hidden="true"><i></i><b>72</b><em>BPM</em></span>
+                <span class="skin-copy"><strong data-i18n="design.skin.pulse">Пульс</strong><small data-i18n="design.skin.pulseDesc">Крупное сердце и неоновая обводка</small></span>
+              </span>
+            </label>
+            <label class="skin-option">
+              <input type="radio" name="skin" value="glass">
+              <span class="skin-option-body">
+                <span class="skin-thumb skin-thumb--glass" aria-hidden="true"><i></i><b>72</b><em>BPM</em></span>
+                <span class="skin-copy"><strong data-i18n="design.skin.glass">Стекло</strong><small data-i18n="design.skin.glassDesc">Лёгкая стеклянная карточка</small></span>
+              </span>
+            </label>
+            <label class="skin-option">
+              <input type="radio" name="skin" value="monitor">
+              <span class="skin-option-body">
+                <span class="skin-thumb skin-thumb--monitor" aria-hidden="true"><i></i><b>72</b><em>BPM</em></span>
+                <span class="skin-copy"><strong data-i18n="design.skin.monitor">Монитор</strong><small data-i18n="design.skin.monitorDesc">Компактная полоса ЭКГ</small></span>
+              </span>
+            </label>
+          </div>
+        </div>
+
         <div class="switch-list">
           <label class="switch-row">
             <span class="switch-copy"><strong data-i18n="design.graph.title">Живой график</strong><small data-i18n="design.graph.desc">Canvas-кривая пульса за последние 60 секунд</small></span>

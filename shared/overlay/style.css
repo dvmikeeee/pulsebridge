@@ -1,6 +1,13 @@
 /* PulseBridge by mijkeeee — OBS Browser Source overlay.
-   Background must stay fully transparent. All sizes are em-based so the
-   --scale setting grows the widget without CSS transforms or clipping. */
+   Background must stay fully transparent (html/body); every skin paints only
+   its own widget. All sizes are em-based so --scale grows the widget without
+   CSS transforms or clipping.
+
+   Skins (widget[data-skin]):
+     pulse   — bold neon heart + large outlined digits (default, no card)
+     glass   — translucent glass card, airy typography, pill zone
+     monitor — compact ECG-monitor strip with grid and monospace digits
+*/
 
 :root {
   color-scheme: dark;
@@ -26,8 +33,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* --------------------------------- Base ---------------------------------- */
+
 .widget {
   --zone-color: #94a3b8;
+  position: relative;
   box-sizing: border-box;
   display: inline-flex;
   flex-direction: column;
@@ -71,8 +81,8 @@ body {
   fill: currentColor;
   transform-origin: 50% 55%;
   filter:
-    drop-shadow(0 0.07em 0.16em rgba(0, 0, 0, 0.85))
-    drop-shadow(0 0 0.18em rgba(0, 0, 0, 0.65));
+    drop-shadow(0 0.07em 0.16em rgba(0, 0, 0, 0.9))
+    drop-shadow(0 0 0.3em var(--zone-color));
   animation-name: heartbeat;
   animation-duration: calc(60s / var(--bpm, 60));
   animation-timing-function: ease-in-out;
@@ -161,7 +171,7 @@ body {
 
 .graph-wrap {
   width: 21em;
-  height: 5.6em;
+  height: 5.2em;
   margin-top: 0.1em;
   transition: opacity 0.3s ease;
 }
@@ -170,6 +180,276 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* ------------------------------- Skin: pulse ------------------------------ */
+
+/* The base rules above are the "pulse" skin. Keep an explicit selector so the
+   three skins are easy to spot and extend. */
+.widget[data-skin="pulse"] {
+  display: inline-flex;
+}
+
+/* ------------------------------- Skin: glass ------------------------------ */
+
+.widget[data-skin="glass"] {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label zone"
+    "reading reading"
+    "graph graph";
+  align-items: center;
+  column-gap: 0.7em;
+  row-gap: 0.3em;
+  width: 23.5em;
+  padding: 0.72em 1em 0.55em 1.1em;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1.55em;
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.035) 42%, rgba(255, 255, 255, 0.02)),
+    linear-gradient(160deg, rgba(7, 11, 22, 0.62), rgba(15, 23, 42, 0.36));
+  box-shadow:
+    0 0.9em 1.8em rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  color: var(--zone-color);
+}
+
+.widget[data-skin="glass"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.2em;
+  right: 1.2em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  pointer-events: none;
+}
+
+.widget[data-skin="glass"] .label {
+  grid-area: label;
+  min-width: 0;
+  max-width: none;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: rgba(248, 250, 252, 0.84);
+  -webkit-text-stroke: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.widget[data-skin="glass"] .reading {
+  grid-area: reading;
+  justify-content: flex-start;
+  gap: 0.38em;
+  padding-top: 0.06em;
+}
+
+.widget[data-skin="glass"] .heart {
+  box-sizing: content-box;
+  width: 1.25em;
+  height: 1.25em;
+  padding: 0.46em;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 0 0 0.28em rgba(255, 255, 255, 0.035),
+    0 0.3em 0.7em rgba(0, 0, 0, 0.28);
+  filter:
+    drop-shadow(0 0 0.24em var(--zone-color))
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.widget[data-skin="glass"] .value {
+  font-size: 3.65em;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 0.05em 0.24em rgba(0, 0, 0, 0.65),
+    0 0 0.34em var(--zone-color);
+}
+
+.widget[data-skin="glass"] .unit {
+  margin: 0 0 0.9em 0.18em;
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  opacity: 0.86;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.widget[data-skin="glass"] .zone {
+  grid-area: zone;
+  justify-self: end;
+  margin: 0;
+  padding: 0.32em 0.74em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.widget[data-skin="glass"] .zone-dot {
+  width: 0.5em;
+  height: 0.5em;
+  box-shadow:
+    0 0 0.62em currentColor,
+    0 0 0 0.08em rgba(0, 0, 0, 0.25);
+}
+
+.widget[data-skin="glass"] .graph-wrap {
+  grid-area: graph;
+  width: 100%;
+  height: 4.7em;
+  margin-top: 0.05em;
+  padding-top: 0.15em;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+}
+
+/* ------------------------------ Skin: monitor ----------------------------- */
+
+.widget[data-skin="monitor"] {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "label zone"
+    "reading graph";
+  align-items: center;
+  column-gap: 0.7em;
+  row-gap: 0.15em;
+  width: 24em;
+  padding: 0.55em 0.8em 0.6em 0.9em;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-left: 0.22em solid var(--zone-color);
+  border-radius: 0.35em;
+  background:
+    repeating-linear-gradient(0deg, rgba(148, 163, 184, 0.05) 0 1px, transparent 1px 0.28em),
+    linear-gradient(180deg, rgba(3, 10, 18, 0.6), rgba(6, 15, 26, 0.38));
+  box-shadow:
+    0 0.5em 1.2em rgba(0, 0, 0, 0.28),
+    inset 0 0 1.2em rgba(0, 0, 0, 0.25);
+  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color: var(--zone-color);
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+
+.widget[data-skin="monitor"] .label {
+  grid-area: label;
+  justify-self: start;
+  max-width: 17em;
+  font-family: inherit;
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: rgba(226, 232, 240, 0.82);
+  -webkit-text-stroke: 0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.widget[data-skin="monitor"] .reading {
+  grid-area: reading;
+  align-self: center;
+  justify-content: flex-start;
+  gap: 0.22em;
+  padding-top: 0.08em;
+}
+
+.widget[data-skin="monitor"] .heart {
+  width: 2em;
+  height: 2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.3em rgba(0, 0, 0, 0.65));
+}
+
+.widget[data-skin="monitor"] .value {
+  font-family: inherit;
+  font-size: 3.3em;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 0 0.24em var(--zone-color),
+    0 0.05em 0.15em rgba(0, 0, 0, 0.9);
+}
+
+.widget[data-skin="monitor"] .unit {
+  align-self: flex-end;
+  margin: 0 0 0.78em 0.2em;
+  padding: 0.2em 0.35em;
+  border: 1px solid currentColor;
+  border-radius: 0.2em;
+  background: rgba(2, 6, 23, 0.35);
+  font-family: inherit;
+  font-size: 0.66em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  opacity: 0.92;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+.widget[data-skin="monitor"] .zone {
+  grid-area: zone;
+  justify-self: end;
+  align-self: center;
+  gap: 0.4em;
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 0 0.35em rgba(0, 0, 0, 0.8);
+}
+
+.widget[data-skin="monitor"] .zone::before {
+  content: "[";
+  opacity: 0.55;
+}
+
+.widget[data-skin="monitor"] .zone::after {
+  content: "]";
+  opacity: 0.55;
+}
+
+.widget[data-skin="monitor"] .zone-dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 0.1em;
+  box-shadow: 0 0 0.55em currentColor;
+}
+
+.widget[data-skin="monitor"] .graph-wrap {
+  grid-area: graph;
+  align-self: center;
+  width: auto;
+  height: 4.3em;
+  min-width: 0;
+  margin: 0;
+  padding-left: 0.55em;
+  border-left: 1px dashed rgba(148, 163, 184, 0.32);
+  box-sizing: border-box;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 1.05em 1.05em;
 }
 
 /* No signal / stale: muted icon, placeholder value, no frozen reading. */
@@ -183,6 +463,10 @@ body {
 .widget.is-stale .unit,
 .widget.is-stale .zone {
   opacity: 0.8;
+}
+
+.widget.is-stale .unit {
+  opacity: 0.62;
 }
 
 .widget.is-stale .graph-wrap {

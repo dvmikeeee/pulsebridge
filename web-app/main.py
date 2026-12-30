@@ -35,6 +35,7 @@ OVERLAY_DIR = REPO_DIR / "shared" / "overlay"
 ROOM_RE = re.compile(r"^[A-Za-z0-9_-]{3,64}$")
 MIN_BPM = 25
 MAX_BPM = 250
+SKIN_IDS = ("pulse", "glass", "monitor")
 
 DEFAULT_SETTINGS: dict[str, Any] = {
     "showGraph": True,
@@ -44,6 +45,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "scale": 1.0,
     "maxHr": 190,
     "lang": "ru",
+    "skin": "pulse",
 }
 
 
@@ -90,6 +92,7 @@ def sanitize_settings(raw: Any) -> dict[str, Any]:
         "scale": round(_number(src.get("scale"), 0.6, 1.6, float(DEFAULT_SETTINGS["scale"])), 2),
         "maxHr": int(round(_number(src.get("maxHr"), 120, 220, float(DEFAULT_SETTINGS["maxHr"])))),
         "lang": src.get("lang") if src.get("lang") in ("ru", "en") else DEFAULT_SETTINGS["lang"],
+        "skin": src.get("skin") if src.get("skin") in SKIN_IDS else DEFAULT_SETTINGS["skin"],
     }
 
 

@@ -6,6 +6,7 @@
   const MIN_BPM = 25;
   const MAX_BPM = 250;
   const MUTED_COLOR = "#8b98ad";
+  const SKIN_IDS = Object.freeze(["pulse", "glass", "monitor"]);
   const DEFAULT_SETTINGS = Object.freeze({
     showGraph: true,
     showZone: true,
@@ -14,6 +15,7 @@
     scale: 1,
     maxHr: 190,
     lang: "ru",
+    skin: "pulse",
   });
   const ZONES = Object.freeze([
     Object.freeze({ code: "Z1", key: "rest", color: "#38bdf8", min: 0 }),
@@ -66,6 +68,13 @@
       "design.graph.desc": "Canvas-кривая пульса за последние 60 секунд",
       "design.zone.title": "Пульсовая зона",
       "design.zone.desc": "Цвет сердца и подпись Z1–Z5 по шкале max HR",
+      "design.skin.label": "Скин оверлея",
+      "design.skin.pulse": "Пульс",
+      "design.skin.pulseDesc": "Крупное сердце и неоновая обводка",
+      "design.skin.glass": "Стекло",
+      "design.skin.glassDesc": "Лёгкая стеклянная карточка",
+      "design.skin.monitor": "Монитор",
+      "design.skin.monitorDesc": "Компактная полоса ЭКГ",
       "design.label.title": "Подпись",
       "design.label.desc": "Имя или ник над сердцем",
       "design.labelText": "Текст подписи",
@@ -161,6 +170,13 @@
       "design.graph.desc": "Canvas pulse curve for the last 60 seconds",
       "design.zone.title": "Heart-rate zone",
       "design.zone.desc": "Heart color and Z1–Z5 label based on max HR",
+      "design.skin.label": "Overlay skin",
+      "design.skin.pulse": "Pulse",
+      "design.skin.pulseDesc": "Bold heart and neon outline",
+      "design.skin.glass": "Glass",
+      "design.skin.glassDesc": "Light frosted card",
+      "design.skin.monitor": "Monitor",
+      "design.skin.monitorDesc": "Compact ECG strip",
       "design.label.title": "Label",
       "design.label.desc": "Name or nickname above the heart",
       "design.labelText": "Label text",
@@ -246,6 +262,7 @@
     overlayUrl: $("overlay-url"),
     copyOverlay: $("copy-overlay"),
     resetSettings: $("reset-settings"),
+    skinInputs: Array.from(document.querySelectorAll('input[name="skin"]')),
     showGraph: $("showGraph"),
     showZone: $("showZone"),
     showLabel: $("showLabel"),
@@ -323,6 +340,7 @@
       scale: Math.round(clampNumber(src.scale, 0.6, 1.6, DEFAULT_SETTINGS.scale) * 100) / 100,
       maxHr: Math.round(clampNumber(src.maxHr, 120, 220, DEFAULT_SETTINGS.maxHr)),
       lang: src.lang === "en" ? "en" : src.lang === "ru" ? "ru" : fallbackLang,
+      skin: SKIN_IDS.includes(src.skin) ? src.skin : DEFAULT_SETTINGS.skin,
     };
   }
 
@@ -536,6 +554,9 @@
 
   function syncControls() {
     const s = state.settings;
+    els.skinInputs.forEach((input) => {
+      input.checked = input.value === s.skin;
+    });
     els.showGraph.checked = s.showGraph;
     els.showZone.checked = s.showZone;
     els.showLabel.checked = s.showLabel;
@@ -555,6 +576,7 @@
         scale: els.scale.value,
         maxHr: els.maxHr.value,
         lang: state.settings.lang,
+        skin: (els.skinInputs.find((input) => input.checked) || {}).value || state.settings.skin,
       },
       state.settings.lang
     );
@@ -1007,6 +1029,7 @@
     els.resetSettings.addEventListener("click", resetSettings);
     els.langRu.addEventListener("click", () => onLanguageClick("ru"));
     els.langEn.addEventListener("click", () => onLanguageClick("en"));
+    els.skinInputs.forEach((input) => input.addEventListener("change", onControlsChanged));
     els.showGraph.addEventListener("change", onControlsChanged);
     els.showZone.addEventListener("change", onControlsChanged);
     els.showLabel.addEventListener("change", onControlsChanged);

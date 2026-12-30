@@ -32,6 +32,8 @@
 
   const NO_SIGNAL = Object.freeze({ ru: "Нет сигнала", en: "No signal" });
 
+  const SKINS = Object.freeze(["pulse", "glass", "monitor"]);
+
   const DEFAULT_SETTINGS = Object.freeze({
     showGraph: true,
     showZone: true,
@@ -40,6 +42,7 @@
     scale: 1,
     maxHr: 190,
     lang: "ru",
+    skin: "pulse",
   });
 
   const $ = (id) => document.getElementById(id);
@@ -70,6 +73,7 @@
       scale: Math.round(clampNumber(src.scale, 0.6, 1.6, DEFAULT_SETTINGS.scale) * 100) / 100,
       maxHr: Math.round(clampNumber(src.maxHr, 120, 220, DEFAULT_SETTINGS.maxHr)),
       lang: src.lang === "en" ? "en" : src.lang === "ru" ? "ru" : DEFAULT_SETTINGS.lang,
+      skin: SKINS.includes(src.skin) ? src.skin : DEFAULT_SETTINGS.skin,
     };
   }
 
@@ -152,6 +156,7 @@
 
   function applySettings() {
     const s = state.settings;
+    els.widget.dataset.skin = s.skin;
     els.widget.style.setProperty("--scale", String(s.scale));
     els.graphWrap.hidden = !s.showGraph;
     const hasLabel = s.showLabel && s.label.length > 0;
