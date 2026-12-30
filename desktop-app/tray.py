@@ -1,9 +1,10 @@
-"""System tray icon for PulseBridge Desktop (Windows / macOS / Linux).
+"""System tray icon for PulseBridge Desktop © 2026 by mijkeeee.
 
 The icon is drawn programmatically with Pillow, so no .ico/.png assets are
 needed and its color reflects the BLE connection state:
   green = connected, amber = connecting/reconnecting, red = error, slate = idle.
 
+The tray menu and tooltip follow the UI language (RU/EN) from settings.
 pystray is imported here; main.py loads this module lazily so the server can
 still run headless (--no-tray) on machines without a tray/GTK backend.
 """
@@ -29,13 +30,33 @@ STATUS_COLORS: dict[str, str] = {
     "idle": "#64748b",
 }
 
-STATUS_LABELS: dict[str, str] = {
-    "connected": "датчик подключён",
-    "connecting": "подключение…",
-    "disconnected": "переподключение…",
-    "error": "ошибка подключения",
-    "idle": "датчик не выбран",
+STATUS_LABELS: dict[str, dict[str, str]] = {
+    "ru": {
+        "connected": "датчик подключён",
+        "connecting": "подключение…",
+        "disconnected": "переподключение…",
+        "error": "ошибка подключения",
+        "idle": "датчик не выбран",
+    },
+    "en": {
+        "connected": "sensor connected",
+        "connecting": "connecting…",
+        "disconnected": "reconnecting…",
+        "error": "connection error",
+        "idle": "no sensor selected",
+    },
 }
+
+MENU_LABELS: dict[str, dict[str, str]] = {
+    "ru": {"open": "Открыть панель", "reconnect": "Переподключить датчик", "quit": "Выход"},
+    "en": {"open": "Open dashboard", "reconnect": "Reconnect sensor", "quit": "Quit"},
+}
+
+TITLE_PREFIX = "PulseBridge by mijkeeee — "
+
+
+def _normalize_lang(lang: Any) -> str:
+    return "en" if lang == "en" else "ru"
 
 
 def _hex_to_rgb(color: str) -> tuple[int, int, int]:
@@ -66,7 +87,7 @@ def draw_tray_icon(status: str = "idle", size: int = 64) -> Image.Image:
         width=scale,
     )
 
-    # Heart: two overlapping lobes + a triangle, then rounded by the pulse line.
+    # Heart: two overlapping lobes + a triangle.
     draw.ellipse((15 * scale, 15 * scale, 36 * scale, 36 * scale), fill=(255, 255, 255, 255))
     draw.ellipse((28 * scale, 15 * scale, 49 * scale, 36 * scale), fill=(255, 255, 255, 255))
     draw.polygon(
@@ -90,7 +111,7 @@ def draw_tray_icon(status: str = "idle", size: int = 64) -> Image.Image:
 
 
 class TrayApp:
-    """pystray icon + menu. run() blocks the calling thread (main thread)."""
+    """pystray icon + menu (RU/EN). run() blocks the calling thread (main thread)."""
 
     def __init__(
         self,
@@ -99,6 +120,7 @@ class TrayApp:
         on_reconnect: Callable[[], Any],
         on_quit: Callable[[], Any],
         open_url: Callable[[str], Any] = webbrowser.open,
+        lang: str = "ru",
     ) -> None:
         self.dashboard_url = dashboard_url
         self.overlay_url = overlay_url
@@ -107,20 +129,16 @@ class TrayApp:
         self._open_url = open_url
         self._lock = threading.Lock()
         self._last_visual: tuple[Any, ...] | None = None
+        self._last_args: tuple[str, int | None, str | None, str | None] | None = None
+        self._lang = _normalize_lang(lang)
         self._status = "idle"
-        self._title = "PulseBridge by mijkeeee — датчик не выбран"
+        self._title = self._make_title("idle", None, None, None, self._lang)
 
-        menu = pystray.Menu(
-            pystray.MenuItem("Открыть панель", self._open, default=True),
-            pystray.MenuItem("Переподключить датчик", self._reconnect),
-            pystray.Menu.SEPARATOR,
-            pystray.MenuItem("Выход", self._quit),
-        )
         self._icon = pystray.Icon(
             "pulsebridge",
             draw_tray_icon("idle"),
             self._title,
-            menu,
+            self._make_menu(),
         )
 
     # ------------------------------- callbacks ------------------------------
@@ -146,16 +164,36 @@ class TrayApp:
             with suppress(Exception):
                 self._icon.stop()
 
+    def _make_menu(self) -> pystray.Menu:
+        labels = MENU_LABELS[self._lang]
+        return pystray.Menu(
+            pystray.MenuItem(labels["open"], self._open, default=True),
+            pystray.MenuItem(labels["reconnect"], self._reconnect),
+            pystray.Menu.SEPARATOR,
+            pystray.MenuItem(labels["quit"], self._quit),
+        )
+
     # --------------------------------- state --------------------------------
 
     @staticmethod
-    def _make_title(status: str, bpm: int | None, device_name: str | None, error: str | None) -> str:
-        label = STATUS_LABELS.get(status, status)
+    def _make_title(
+        status: str,
+        bpm: int | None,
+        device_name: str | None,
+        error: str | None,
+        lang: str = "ru",
+    ) -> str:
+        lang = _normalize_lang(lang)
+        labels = STATUS_LABELS[lang]
+        label = labels.get(status, status)
         if status == "connected":
-            label = f"пульс {bpm} BPM" if isinstance(bpm, int) else "датчик подключён"
+            if isinstance(bpm, int):
+                label = f"пульс {bpm} BPM" if lang == "ru" else f"heart rate {bpm} BPM"
+            else:
+                label = labels["connected"]
         elif status == "idle":
-            label = "датчик не выбран"
-        title = f"PulseBridge by mijkeeee — {label}"
+            label = labels["idle"]
+        title = f"{TITLE_PREFIX}{label}"
         if device_name and status != "idle":
             title += f" · {device_name}"
         if error and status == "error":
@@ -173,16 +211,32 @@ class TrayApp:
         status = status if status in STATUS_COLORS else "idle"
         key = (status, bpm, device_name, error)
         with self._lock:
+            self._last_args = (status, bpm, device_name, error)
             if key == self._last_visual:
                 return
             self._last_visual = key
             self._status = status
-            title = self._make_title(status, bpm, device_name, error)
+            title = self._make_title(status, bpm, device_name, error, self._lang)
             self._title = title
             image = draw_tray_icon(status)
             with suppress(Exception):
                 self._icon.title = title
                 self._icon.icon = image
+
+    def set_language(self, lang: Any) -> None:
+        """Switch tray menu/tooltip language (RU/EN); safe to call from any thread."""
+        new_lang = _normalize_lang(lang)
+        with self._lock:
+            if new_lang == self._lang:
+                return
+            self._lang = new_lang
+            with suppress(Exception):
+                self._icon.menu = self._make_menu()
+            if self._last_args is not None:
+                status, bpm, device_name, error = self._last_args
+                self._title = self._make_title(status, bpm, device_name, error, self._lang)
+                with suppress(Exception):
+                    self._icon.title = self._title
 
     @property
     def status(self) -> str:
@@ -191,6 +245,10 @@ class TrayApp:
     @property
     def title(self) -> str:
         return self._title
+
+    @property
+    def language(self) -> str:
+        return self._lang
 
     # ------------------------------- lifecycle ------------------------------
 

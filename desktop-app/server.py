@@ -409,7 +409,8 @@ def create_app(hub: Hub, manager: Any, config: Config) -> web.Application:
             devices = await manager.scan(timeout)
         except Exception as exc:
             logger.warning("BLE scan failed: %s", exc)
-            return _json_error(f"Сканирование BLE не удалось: {type(exc).__name__}: {exc}", status=503)
+            # The dashboard adds a localized prefix; keep the technical cause raw.
+            return _json_error(f"{type(exc).__name__}: {exc}", status=503)
         return web.json_response({"ok": True, "devices": devices}, headers=_no_cache())
 
     async def api_select(request: web.Request) -> web.Response:
@@ -426,7 +427,7 @@ def create_app(hub: Hub, manager: Any, config: Config) -> web.Application:
         try:
             saved = config.set_device(address, name)
         except OSError as exc:
-            return _json_error(f"Не удалось сохранить settings.json: {exc}", status=500)
+            return _json_error(f"settings.json: {exc}", status=500)
         manager.select_device(saved.address, saved.name)
         await hub.set_ble_state(manager.get_state())
         return web.json_response(
@@ -438,7 +439,7 @@ def create_app(hub: Hub, manager: Any, config: Config) -> web.Application:
         try:
             config.clear_device()
         except OSError as exc:
-            return _json_error(f"Не удалось сохранить settings.json: {exc}", status=500)
+            return _json_error(f"settings.json: {exc}", status=500)
         manager.clear_device()
         await hub.set_ble_state(manager.get_state())
         # Forget the sensor right away; do not wait for the BLE loop callback.

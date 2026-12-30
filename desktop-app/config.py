@@ -30,6 +30,7 @@ DEFAULT_OVERLAY: dict[str, Any] = {
     "label": "PulseBridge",
     "scale": 1.0,
     "maxHr": DEFAULT_MAX_HR,
+    "lang": "ru",
 }
 
 logger = logging.getLogger("pulsebridge.config")
@@ -86,6 +87,7 @@ def sanitize_overlay(raw: Any) -> dict[str, Any]:
         "label": label,
         "scale": round(_number(src.get("scale"), 0.6, 1.6, float(DEFAULT_OVERLAY["scale"])), 2),
         "maxHr": int(round(_number(src.get("maxHr"), 120, 220, float(DEFAULT_OVERLAY["maxHr"])))),
+        "lang": src.get("lang") if src.get("lang") in ("ru", "en") else DEFAULT_OVERLAY["lang"],
     }
 
 

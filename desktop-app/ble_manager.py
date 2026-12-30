@@ -226,7 +226,8 @@ class BleManager:
                 continue
             adv_name = str(getattr(advertisement, "local_name", "") or "") if advertisement else ""
             dev_name = str(getattr(device, "name", "") or "")
-            name = adv_name or dev_name or "Без названия"
+            # Empty names are localized by the dashboard (RU/EN).
+            name = adv_name or dev_name or ""
             rssi_value = getattr(advertisement, "rssi", None) if advertisement else None
             if rssi_value is None:
                 rssi_value = getattr(device, "rssi", None)

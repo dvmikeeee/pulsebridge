@@ -120,12 +120,24 @@ async def run_runtime(config: Config, runtime: Runtime, ready: threading.Event) 
     shutdown = asyncio.Event()
     runtime.attach_loop(loop, shutdown)
 
+    def on_settings(settings: dict[str, Any]) -> None:
+        try:
+            config.set_overlay(settings)
+        except Exception:
+            logger.exception("Could not persist overlay settings")
+        tray = runtime.tray
+        if tray is not None:
+            try:
+                tray.set_language(settings.get("lang", "ru"))
+            except Exception:
+                logger.exception("Could not switch tray language")
+
     hub = Hub(
         room=config.server.room,
         settings=config.overlay,
         port=config.server.port,
         host=config.server.host,
-        settings_callback=config.set_overlay,
+        settings_callback=on_settings,
     )
     runtime.hub = hub
 
@@ -340,11 +352,13 @@ def main(argv: list[str] | None = None) -> int:
             overlay_url=overlay_url,
             on_reconnect=lambda: runtime.call(runtime.manager.reconnect) if runtime.manager is not None else None,
             on_quit=runtime.request_stop,
+            lang=config.overlay.get("lang", "ru"),
         )
     except Exception as exc:
         return _run_without_tray(runtime, thread, f"Не удалось создать иконку трея ({exc}). Работаем без трея; панель: {dashboard_url}")
 
     runtime.tray = tray_app
+    tray_app.set_language(config.overlay.get("lang", "ru"))
     refresh_tray(runtime)
 
     # If the runtime dies unexpectedly, stop the tray loop so the process exits.

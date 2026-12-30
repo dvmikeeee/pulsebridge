@@ -82,7 +82,23 @@
     .brand-copy { display: flex; flex-direction: column; line-height: 1.2; }
     .brand-copy strong { font-size: 18px; }
     .brand-copy small { margin-top: 2px; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
-    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 10px; }
+
+    .lang-switch {
+      display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line);
+      border-radius: 999px; background: rgba(15, 23, 42, 0.62);
+    }
+    .lang-btn {
+      padding: 4px 9px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 800; letter-spacing: 0.05em; line-height: 1.25;
+      transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .lang-btn:hover { color: #fff; }
+    .lang-btn.is-active {
+      background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+    }
+    .lang-btn:focus-visible { outline: 2px solid #fda4af; outline-offset: 2px; }
 
     .badge {
       display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
@@ -397,7 +413,7 @@
       </span>
       <span class="brand-copy">
         <strong>PulseBridge</strong>
-        <small>by mijkeeee · Desktop · локальный BLE-мост</small>
+        <small data-i18n="desk.brand.subtitle">by mijkeeee · Desktop · локальный BLE-мост</small>
       </span>
     </div>
     <div class="topbar-right">
@@ -405,6 +421,10 @@
         <span class="badge-dot" aria-hidden="true"></span>
         <span id="ws-badge-text">Подключение к серверу…</span>
       </span>
+      <div class="lang-switch" role="group" aria-label="Язык / Language">
+        <button id="lang-ru" class="lang-btn is-active" type="button" data-lang="ru" aria-pressed="true">RU</button>
+        <button id="lang-en" class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
       <span class="chip">v<span id="app-version">1.0.0</span></span>
     </div>
   </header>
@@ -414,15 +434,15 @@
       <section class="panel" aria-labelledby="pulse-title">
         <div class="panel-head">
           <div>
-            <p class="eyebrow">BLE-датчик</p>
-            <h1 id="pulse-title">Пульс без браузера</h1>
+            <p class="eyebrow" data-i18n="desk.pulse.eyebrow">BLE-датчик</p>
+            <h1 id="pulse-title" data-i18n="desk.pulse.title">Пульс без браузера</h1>
           </div>
           <span id="ble-status-chip" class="chip chip--muted">Не выбран</span>
         </div>
 
         <div class="pulse-card" id="pulse-card" data-state="idle">
           <div class="pulse-main">
-            <span class="pulse-caption">Сейчас</span>
+            <span class="pulse-caption" data-i18n="pulse.caption">Сейчас</span>
             <div class="bpm-display">
               <span id="bpm-value" class="bpm-value">--</span>
               <span class="bpm-unit">BPM</span>
@@ -443,31 +463,31 @@
 
         <div class="device-bar">
           <div class="device-info">
-            <span class="meta-label">Текущий датчик</span>
+            <span class="meta-label" data-i18n="desk.sensorLabel">Текущий датчик</span>
             <strong id="current-device-name">Не выбран</strong>
             <span id="current-device-address" class="mono">—</span>
           </div>
-          <button id="disconnect-btn" class="btn btn--ghost btn--sm" type="button" disabled>Забыть датчик</button>
+          <button id="disconnect-btn" class="btn btn--ghost btn--sm" type="button" disabled data-i18n="desk.forget">Забыть датчик</button>
         </div>
-        <p id="ble-status-text" class="status-line" role="status" aria-live="polite">Выберите датчик из списка ниже — PulseBridge сам подключится и будет переподключаться при обрывах связи.</p>
+        <p id="ble-status-text" class="status-line" role="status" aria-live="polite"></p>
       </section>
 
       <section class="panel" aria-labelledby="devices-title">
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Сканирование</p>
-            <h2 id="devices-title">Найденные устройства</h2>
+            <p class="eyebrow" data-i18n="desk.scan.eyebrow">Сканирование</p>
+            <h2 id="devices-title" data-i18n="desk.scan.title">Найденные устройства</h2>
           </div>
           <button id="scan-btn" class="btn btn--primary" type="button">Сканировать</button>
         </div>
 
         <div id="scan-note" class="notice" role="status" aria-live="polite" hidden></div>
-        <div id="scan-empty" class="empty-state">
+        <div id="scan-empty" class="empty-state" data-i18n-html="ble.empty.initial">
           Нажмите «Сканировать»: PulseBridge покажет ближайшие BLE-устройства, уровень сигнала RSSI и наличие сервиса <code>0x180D</code>.
         </div>
         <ul id="device-list" class="device-list" aria-live="polite"></ul>
 
-        <p class="hint">Сначала идут датчики с Heart Rate Service (<code>0x180D</code>), затем — по уровню сигнала. Системное спаривание в настройках Bluetooth ОС не требуется. Показаны все найденные устройства, включая не поддерживающие пульс.</p>
+        <p class="hint" data-i18n-html="desk.scan.hint">Сначала идут датчики с Heart Rate Service (<code>0x180D</code>), затем — по уровню сигнала. Системное спаривание в настройках Bluetooth ОС не требуется. Показаны все найденные устройства, включая не поддерживающие пульс.</p>
       </section>
     </div>
 
@@ -476,7 +496,7 @@
         <div class="panel-head">
           <div>
             <p class="eyebrow">OBS Browser Source</p>
-            <h2 id="overlay-title">Оверлей и превью</h2>
+            <h2 id="overlay-title" data-i18n="desk.overlay.title">Оверлей и превью</h2>
           </div>
           <span class="chip">400 × 225</span>
         </div>
@@ -484,67 +504,67 @@
         <div class="preview-stage">
           <div class="preview-scene" aria-hidden="true">
             <span class="scene-tag">LIVE</span>
-            <span class="scene-caption">условный игровой кадр</span>
+            <span class="scene-caption" data-i18n="desk.overlay.sceneCaption">условный игровой кадр</span>
           </div>
-          <iframe id="overlay-preview" title="Предпросмотр оверлея" src="about:blank"></iframe>
+          <iframe id="overlay-preview" title="Overlay preview" src="about:blank"></iframe>
         </div>
 
         <div class="link-block">
-          <label for="overlay-url">Ссылка для OBS (локально)</label>
+          <label for="overlay-url" data-i18n="desk.overlay.linkLabel">Ссылка для OBS (локально)</label>
           <div class="copy-row">
-            <input id="overlay-url" class="text-input" type="text" readonly spellcheck="false" aria-label="Ссылка для OBS Browser Source">
+            <input id="overlay-url" class="text-input" type="text" readonly spellcheck="false" aria-label="OBS Browser Source link" data-i18n-aria-label="desk.overlay.linkInputAria">
             <button id="copy-overlay" class="btn btn--primary" type="button">Копировать</button>
           </div>
-          <p class="hint">В OBS на этом же компьютере: источник «Браузер», ширина 400, высота 225. Фон виджета полностью прозрачный.</p>
+          <p class="hint" data-i18n="desk.overlay.linkHint">В OBS на этом же компьютере: источник «Браузер», ширина 400, высота 225. Фон виджета полностью прозрачный.</p>
         </div>
       </section>
 
       <section class="panel" aria-labelledby="design-title">
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Кастомизатор</p>
-            <h2 id="design-title">Дизайн оверлея</h2>
+            <p class="eyebrow" data-i18n="design.eyebrow">Кастомизатор</p>
+            <h2 id="design-title" data-i18n="design.title">Дизайн оверлея</h2>
           </div>
-          <button id="reset-settings" class="btn btn--ghost btn--sm" type="button">Сбросить</button>
+          <button id="reset-settings" class="btn btn--ghost btn--sm" type="button" data-i18n="design.reset">Сбросить</button>
         </div>
 
         <div class="switch-list">
           <label class="switch-row">
-            <span class="switch-copy"><strong>Живой график</strong><small>Canvas-кривая пульса за последние 60 секунд</small></span>
+            <span class="switch-copy"><strong data-i18n="design.graph.title">Живой график</strong><small data-i18n="design.graph.desc">Canvas-кривая пульса за последние 60 секунд</small></span>
             <span class="switch"><input id="showGraph" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span>
           </label>
           <label class="switch-row">
-            <span class="switch-copy"><strong>Пульсовая зона</strong><small>Цвет сердца и подпись Z1–Z5 по шкале max HR</small></span>
+            <span class="switch-copy"><strong data-i18n="design.zone.title">Пульсовая зона</strong><small data-i18n="design.zone.desc">Цвет сердца и подпись Z1–Z5 по шкале max HR</small></span>
             <span class="switch"><input id="showZone" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span>
           </label>
           <label class="switch-row">
-            <span class="switch-copy"><strong>Подпись</strong><small>Имя или ник над сердцем</small></span>
+            <span class="switch-copy"><strong data-i18n="design.label.title">Подпись</strong><small data-i18n="design.label.desc">Имя или ник над сердцем</small></span>
             <span class="switch"><input id="showLabel" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span>
           </label>
         </div>
 
         <div class="field">
-          <label for="labelText">Текст подписи</label>
+          <label for="labelText" data-i18n="design.labelText">Текст подписи</label>
           <input id="labelText" class="text-input" type="text" maxlength="24" autocomplete="off" placeholder="PulseBridge">
-          <div class="field-foot"><span>До 24 символов; пустое поле скрывает подпись</span><span id="label-count">0/24</span></div>
+          <div class="field-foot"><span data-i18n="design.labelHint">До 24 символов; пустое поле скрывает подпись</span><span id="label-count">0/24</span></div>
         </div>
 
         <div class="range-grid">
           <div class="field">
             <div class="field-head">
-              <label for="scale">Масштаб виджета</label>
+              <label for="scale" data-i18n="design.scale">Масштаб виджета</label>
               <output id="scale-value" for="scale">1.00×</output>
             </div>
             <input id="scale" type="range" min="0.6" max="1.6" step="0.05" value="1">
-            <p class="hint">0.6× — компактно, 1.6× — крупно. Подберите размер источника в OBS под масштаб.</p>
+            <p class="hint" data-i18n="design.scaleHint">0.6× — компактно, 1.6× — крупно. Подберите размер источника в OBS под масштаб.</p>
           </div>
           <div class="field">
             <div class="field-head">
-              <label for="maxHr">Максимальный пульс</label>
+              <label for="maxHr" data-i18n="design.maxHr">Максимальный пульс</label>
               <output id="maxHr-value" for="maxHr">190</output>
             </div>
             <input id="maxHr" type="range" min="120" max="220" step="1" value="190">
-            <p class="hint">Z1 &lt; 60% · Z2 60–70% · Z3 70–80% · Z4 80–90% · Z5 ≥ 90% от max HR.</p>
+            <p class="hint" data-i18n="design.maxHrHint">Z1 &lt; 60% · Z2 60–70% · Z3 70–80% · Z4 80–90% · Z5 ≥ 90% от max HR.</p>
           </div>
         </div>
       </section>
@@ -552,25 +572,23 @@
       <section class="panel" aria-labelledby="push-title">
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Резервный канал</p>
-            <h2 id="push-title">Пульс со смартфона по Wi-Fi</h2>
+            <p class="eyebrow" data-i18n="desk.push.eyebrow">Резервный канал</p>
+            <h2 id="push-title" data-i18n="desk.push.title">Пульс со смартфона по Wi-Fi</h2>
           </div>
         </div>
-        <p class="hint">Для Apple Watch и Wear OS: отправляйте BPM HTTP-запросом из ярлыка, Tasker или собственного приложения на этот компьютер. Достаточно одного POST в секунду или чаще; после 8–12 секунд тишины оверлей сам покажет «--».</p>
+        <p class="hint" data-i18n="desk.push.description">Для Apple Watch и Wear OS: отправляйте BPM HTTP-запросом из ярлыка, Tasker или собственного приложения на этот компьютер. Достаточно одного POST в секунду или чаще; после 8–12 секунд тишины оверлей сам покажет «--».</p>
 
-        <div id="push-urls" class="push-urls">
-          <div class="push-url-empty">Определяем адрес компьютера в локальной сети…</div>
-        </div>
+        <div id="push-urls" class="push-urls"></div>
 
         <pre class="code-block"><code>curl -X POST <span id="push-example-url">http://127.0.0.1:8765/api/push</span> \
   -H "Content-Type: application/json" \
   -d '{"bpm": 85}'</code></pre>
 
         <div class="field">
-          <label for="push-bpm">Проверить вручную</label>
+          <label for="push-bpm" data-i18n="desk.push.testLabel">Проверить вручную</label>
           <div class="copy-row">
             <input id="push-bpm" class="text-input" type="number" min="25" max="250" step="1" value="85" inputmode="numeric">
-            <button id="push-test-btn" class="btn btn--ghost" type="button">Отправить BPM</button>
+            <button id="push-test-btn" class="btn btn--ghost" type="button" data-i18n="desk.push.testButton">Отправить BPM</button>
           </div>
           <p id="push-result" class="hint push-result" role="status" aria-live="polite"></p>
         </div>
@@ -579,8 +597,8 @@
   </main>
 
   <footer class="footer">
-    <span>© 2026 by mijkeeee · PulseBridge Desktop · BLE (bleak) + локальный сервер + системный трей</span>
-    <span>Настройки и выбранный датчик хранятся в settings.json рядом с приложением.</span>
+    <span data-i18n="desk.footer.left">© 2026 by mijkeeee · PulseBridge Desktop · BLE (bleak) + локальный сервер + системный трей</span>
+    <span data-i18n="desk.footer.right">Настройки и выбранный датчик хранятся в settings.json рядом с приложением.</span>
   </footer>
 </body>
 </html>

@@ -18,12 +18,19 @@
 
   // Zones are fractions of max heart rate. Color is chosen automatically.
   const ZONES = Object.freeze([
-    Object.freeze({ code: "Z1", name: "Rest", color: "#38bdf8", min: 0.0 }),
-    Object.freeze({ code: "Z2", name: "Easy", color: "#22c55e", min: 0.6 }),
-    Object.freeze({ code: "Z3", name: "Aerobic", color: "#facc15", min: 0.7 }),
-    Object.freeze({ code: "Z4", name: "Threshold", color: "#fb923c", min: 0.8 }),
-    Object.freeze({ code: "Z5", name: "Maximum", color: "#f43f5e", min: 0.9 }),
+    Object.freeze({ code: "Z1", key: "rest", color: "#38bdf8", min: 0.0 }),
+    Object.freeze({ code: "Z2", key: "easy", color: "#22c55e", min: 0.6 }),
+    Object.freeze({ code: "Z3", key: "aerobic", color: "#facc15", min: 0.7 }),
+    Object.freeze({ code: "Z4", key: "threshold", color: "#fb923c", min: 0.8 }),
+    Object.freeze({ code: "Z5", key: "maximum", color: "#f43f5e", min: 0.9 }),
   ]);
+
+  const ZONE_NAMES = Object.freeze({
+    ru: Object.freeze({ rest: "Отдых", easy: "Легко", aerobic: "Аэробная", threshold: "Порог", maximum: "Максимум" }),
+    en: Object.freeze({ rest: "Rest", easy: "Easy", aerobic: "Aerobic", threshold: "Threshold", maximum: "Maximum" }),
+  });
+
+  const NO_SIGNAL = Object.freeze({ ru: "Нет сигнала", en: "No signal" });
 
   const DEFAULT_SETTINGS = Object.freeze({
     showGraph: true,
@@ -32,6 +39,7 @@
     label: "PulseBridge",
     scale: 1,
     maxHr: 190,
+    lang: "ru",
   });
 
   const $ = (id) => document.getElementById(id);
@@ -61,7 +69,16 @@
       label,
       scale: Math.round(clampNumber(src.scale, 0.6, 1.6, DEFAULT_SETTINGS.scale) * 100) / 100,
       maxHr: Math.round(clampNumber(src.maxHr, 120, 220, DEFAULT_SETTINGS.maxHr)),
+      lang: src.lang === "en" ? "en" : src.lang === "ru" ? "ru" : DEFAULT_SETTINGS.lang,
     };
+  }
+
+  function overlayLang() {
+    return state.settings.lang === "en" ? "en" : "ru";
+  }
+
+  function zoneName(zone) {
+    return ZONE_NAMES[overlayLang()][zone.key] || ZONE_NAMES.en[zone.key];
   }
 
   function isValidBpm(value) {
@@ -120,9 +137,9 @@
     els.zone.hidden = false;
     if (state.live && state.bpm !== null) {
       const zone = ZONES[zoneIndexFor(state.bpm, state.settings.maxHr)];
-      els.zoneText.textContent = `${zone.code} · ${zone.name}`;
+      els.zoneText.textContent = `${zone.code} · ${zoneName(zone)}`;
     } else {
-      els.zoneText.textContent = "Нет сигнала";
+      els.zoneText.textContent = NO_SIGNAL[overlayLang()];
     }
   }
 

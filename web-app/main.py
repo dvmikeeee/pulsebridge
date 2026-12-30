@@ -43,6 +43,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "label": "PulseBridge",
     "scale": 1.0,
     "maxHr": 190,
+    "lang": "ru",
 }
 
 
@@ -88,6 +89,7 @@ def sanitize_settings(raw: Any) -> dict[str, Any]:
         "label": label,
         "scale": round(_number(src.get("scale"), 0.6, 1.6, float(DEFAULT_SETTINGS["scale"])), 2),
         "maxHr": int(round(_number(src.get("maxHr"), 120, 220, float(DEFAULT_SETTINGS["maxHr"])))),
+        "lang": src.get("lang") if src.get("lang") in ("ru", "en") else DEFAULT_SETTINGS["lang"],
     }
 
 
