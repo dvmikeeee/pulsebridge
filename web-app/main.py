@@ -35,7 +35,7 @@ OVERLAY_DIR = REPO_DIR / "shared" / "overlay"
 ROOM_RE = re.compile(r"^[A-Za-z0-9_-]{3,64}$")
 MIN_BPM = 25
 MAX_BPM = 250
-SKIN_IDS = ("pulse", "glass", "monitor")
+SKIN_IDS = ("pulse", "glass", "monitor", "minimal", "terminal", "ribbon", "orbit", "arcade")
 
 DEFAULT_SETTINGS: dict[str, Any] = {
     "showGraph": True,

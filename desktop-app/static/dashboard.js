@@ -6,7 +6,7 @@
   const MIN_BPM = 25;
   const MAX_BPM = 250;
   const MUTED_COLOR = "#8b98ad";
-  const SKIN_IDS = Object.freeze(["pulse", "glass", "monitor"]);
+  const SKIN_IDS = Object.freeze(["pulse", "glass", "monitor", "minimal", "terminal", "ribbon", "orbit", "arcade"]);
   const DEFAULT_SETTINGS = Object.freeze({
     showGraph: true,
     showZone: true,
@@ -75,6 +75,16 @@
       "design.skin.glassDesc": "Лёгкая стеклянная карточка",
       "design.skin.monitor": "Монитор",
       "design.skin.monitorDesc": "Компактная полоса ЭКГ",
+      "design.skin.minimal": "Минимал",
+      "design.skin.minimalDesc": "Чистая типографика без рамки",
+      "design.skin.terminal": "Терминал",
+      "design.skin.terminalDesc": "Ретро-консоль с курсором",
+      "design.skin.ribbon": "Лента",
+      "design.skin.ribbonDesc": "Компактная лента-пилюля в одну строку",
+      "design.skin.orbit": "Орбита",
+      "design.skin.orbitDesc": "Круглый индикатор с сердцем на кольце",
+      "design.skin.arcade": "Аркада",
+      "design.skin.arcadeDesc": "Пиксельная рамка и ретро-тени",
       "design.label.title": "Подпись",
       "design.label.desc": "Имя или ник над сердцем",
       "design.labelText": "Текст подписи",
@@ -177,6 +187,16 @@
       "design.skin.glassDesc": "Light frosted card",
       "design.skin.monitor": "Monitor",
       "design.skin.monitorDesc": "Compact ECG strip",
+      "design.skin.minimal": "Minimal",
+      "design.skin.minimalDesc": "Clean typography, no card",
+      "design.skin.terminal": "Terminal",
+      "design.skin.terminalDesc": "Retro console with cursor",
+      "design.skin.ribbon": "Ribbon",
+      "design.skin.ribbonDesc": "Compact one-line ticker pill",
+      "design.skin.orbit": "Orbit",
+      "design.skin.orbitDesc": "Circular gauge with heart on the ring",
+      "design.skin.arcade": "Arcade",
+      "design.skin.arcadeDesc": "Blocky frame and retro shadows",
       "design.label.title": "Label",
       "design.label.desc": "Name or nickname above the heart",
       "design.labelText": "Label text",

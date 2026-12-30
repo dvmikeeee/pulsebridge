@@ -32,7 +32,7 @@
 
   const NO_SIGNAL = Object.freeze({ ru: "Нет сигнала", en: "No signal" });
 
-  const SKINS = Object.freeze(["pulse", "glass", "monitor"]);
+  const SKINS = Object.freeze(["pulse", "glass", "monitor", "minimal", "terminal", "ribbon", "orbit", "arcade"]);
 
   const DEFAULT_SETTINGS = Object.freeze({
     showGraph: true,

@@ -22,7 +22,7 @@ APP_NAME = "PulseBridge"
 DEFAULT_PORT = 8765
 DEFAULT_MAX_HR = 190
 ROOM_RE = re.compile(r"^[A-Za-z0-9_-]{3,64}$")
-SKIN_IDS = ("pulse", "glass", "monitor")
+SKIN_IDS = ("pulse", "glass", "monitor", "minimal", "terminal", "ribbon", "orbit", "arcade")
 
 DEFAULT_OVERLAY: dict[str, Any] = {
     "showGraph": True,
